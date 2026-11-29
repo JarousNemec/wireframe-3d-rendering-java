@@ -2,7 +2,6 @@ package controller;
 
 import rasterize.LineRasterizer;
 import rasterize.LineRasterizerTrivial;
-import renderer.Renderer;
 import renderer.WireRenderer;
 import solid.Arrow;
 import solid.AxisX;
@@ -12,7 +11,6 @@ import transforms.*;
 import view.CanvasPanel;
 import view.Window;
 
-import javax.swing.plaf.basic.BasicListUI;
 import java.awt.event.KeyAdapter;
 import java.awt.event.KeyEvent;
 import java.awt.event.MouseEvent;
@@ -72,7 +70,7 @@ public class Controller3D {
         drawScene();
         initListeners();
     }
-
+    private float rotAxisZ = 0;
     private void initListeners() {
         window.getPanel().addMouseMotionListener(new MouseMotionAdapter() {
             @Override
@@ -88,6 +86,13 @@ public class Controller3D {
         window.getPanel().addKeyListener(new KeyAdapter() {
             @Override
             public void keyPressed(KeyEvent e) {
+                if(e.getKeyCode() == KeyEvent.VK_LEFT){
+                    rotAxisZ += 0.02F;
+                    drawScene();
+                }else if(e.getKeyCode() == KeyEvent.VK_RIGHT){
+                    rotAxisZ -= 0.02F;
+                    drawScene();
+                }
                 //todo add control
             }
 
@@ -100,13 +105,12 @@ public class Controller3D {
 
     private void drawScene() {
         canvasPanel.getRaster().clear();
-
-        arrow.setModelMatrix(new Mat4Transl(0,0,0.5));
-
-        renderer.render(arrow);
         renderer.render(axisX);
         renderer.render(axisY);
         renderer.render(axisZ);
+
+        arrow.setModelMatrix(new Mat4Transl(0,0,0.5).mul(new Mat4RotZ(rotAxisZ)));
+        renderer.render(arrow);
 
         canvasPanel.repaint();
     }
