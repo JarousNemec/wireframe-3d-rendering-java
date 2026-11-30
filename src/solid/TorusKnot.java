@@ -1,0 +1,61 @@
+package solid;
+
+import transforms.Point3D;
+
+//torus knot (trefoil): like torus, but middle of tube
+//goes 2x around Z axis and 3x up/down
+public class TorusKnot extends Solid {
+
+    public TorusKnot() {
+        int count = 96;                 //small circles along knot
+        int smallCount = 8;             //points on small circle
+        double bigRadius = 0.3;         //R
+        double knotRadius = 0.12;       //k, how far from big circle
+        double smallRadius = 0.05;      //r, tube
+
+        //We walk along the knot and at every step we put one small circle around it, like in the torus.
+        //index = i * smallCount + j (small circle i, point j)
+        for (int i = 0; i < count; i++) {
+            double t = i * 2 * Math.PI / count;
+
+            //The middle of the tube waves in and out and up and down, that is what ties the knot.
+            //d = R + k * cos(3t), z = k * sin(3t)
+            double centerDistance = bigRadius + knotRadius * Math.cos(3 * t);
+            double centerZ = knotRadius * Math.sin(3 * t);
+
+            for (int j = 0; j < smallCount; j++) {
+                double smallAngle = j * 2 * Math.PI / smallCount;   //v
+
+                //same as torus, u = 2t:
+                //x = (d + r * cos(v)) * cos(2t)
+                //y = (d + r * cos(v)) * sin(2t)
+                //z = zc + r * sin(v)
+                double distance = centerDistance + smallRadius * Math.cos(smallAngle);
+                double x = distance * Math.cos(2 * t);
+                double y = distance * Math.sin(2 * t);
+                double z = centerZ + smallRadius * Math.sin(smallAngle);
+                vb.add(new Point3D(x, y, z));
+            }
+        }
+
+        //Edges are made the same way as in the torus: along the small circle and to the next small circle.
+        for (int i = 0; i < count; i++) {
+            int nextI = i + 1;
+            if (nextI == count)
+                nextI = 0;              //last -> first
+
+            for (int j = 0; j < smallCount; j++) {
+                int nextJ = j + 1;
+                if (nextJ == smallCount)
+                    nextJ = 0;          //last -> first
+
+                int current = i * smallCount + j;
+                int onSmallCircle = i * smallCount + nextJ;     //same small circle
+                int onNextCircle = nextI * smallCount + j;      //next small circle
+
+                addIndices(current, onSmallCircle);
+                addIndices(current, onNextCircle);
+            }
+        }
+    }
+}
