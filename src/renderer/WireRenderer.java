@@ -2,7 +2,6 @@ package renderer;
 
 import rasterize.LineRasterizer;
 import solid.Solid;
-import transforms.Camera;
 import transforms.Mat4;
 import transforms.Mat4Identity;
 import transforms.Vec3D;
@@ -38,7 +37,7 @@ public class WireRenderer implements Renderer {
 
             //TODO ořezání prostě jsme clipspace takže nějaký shuterland atd...
 
-            //dehomogenizace -> vydělení w
+            //dehomogenize -> divide by w
             if (pA.getW() == 0.0 || pB.getW() == 0.0)
                 continue;
             Vec3D vA = pA.mul(1 / pA.getW()).ignoreW();
