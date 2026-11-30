@@ -9,12 +9,21 @@ import transforms.*;
 import view.CanvasPanel;
 import view.Window;
 
+import javax.swing.Timer;
+import java.awt.event.FocusAdapter;
+import java.awt.event.FocusEvent;
 import java.awt.event.KeyAdapter;
 import java.awt.event.KeyEvent;
+import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
-import java.awt.event.MouseMotionAdapter;
+import java.util.HashSet;
+import java.util.Set;
 
 public class Controller3D {
+    private static final double MOVE_SPEED = 2.0;                           //units per second
+    private static final double TURN_SPEED = Math.toRadians(90);            //radians per second (QE)
+    private static final double MOUSE_SENSITIVITY = Math.toRadians(0.3);    //radians per pixel
+
     private final Window window;
     private final CanvasPanel canvasPanel;
 
@@ -23,6 +32,14 @@ public class Controller3D {
 
     //Renderer
     private final WireRenderer renderer;
+
+    //Loop - Timer runs in the Swing thread, so no synchronization with painting is needed
+    private final Timer loop = new Timer(16, e -> tick());     //~60 fps
+    private long lastTime;
+
+    //Input
+    private final Set<Integer> pressedKeys = new HashSet<>();
+    private int lastMouseX, lastMouseY;
 
     public Controller3D(Window window) {
         this.window = window;
@@ -45,8 +62,9 @@ public class Controller3D {
         renderer.setWidth(canvasPanel.getRaster().getWidth());
         renderer.setHeight(canvasPanel.getRaster().getHeight());
 
-        drawScene();
-
+        //start the loop at the end, when the renderer and the scene are ready
+        lastTime = System.nanoTime();
+        loop.start();
     }
 
     private void initCamera() {
@@ -76,28 +94,78 @@ public class Controller3D {
     }
 
     private void initListeners() {
-        window.getPanel().addMouseMotionListener(new MouseMotionAdapter() {
+        //mouse: look around while dragging
+        MouseAdapter mouse = new MouseAdapter() {
             @Override
-            public void mouseMoved(MouseEvent e) {
-                //todo add control
+            public void mousePressed(MouseEvent e) {
+                lastMouseX = e.getX();
+                lastMouseY = e.getY();
+                canvasPanel.requestFocusInWindow();     //keys go to the panel after a click
             }
-            @Override
-            public void mouseDragged(MouseEvent e){
-                //todo add control
-            }
-        });
 
-        window.getPanel().addKeyListener(new KeyAdapter() {
+            @Override
+            public void mouseDragged(MouseEvent e) {
+                //movement in pixels -> angle, not multiplied by dt (pixels are already "how much right now")
+                int dx = e.getX() - lastMouseX;
+                int dy = e.getY() - lastMouseY;
+                lastMouseX = e.getX();
+                lastMouseY = e.getY();
+
+                sceneModel.setCamera(sceneModel.getCamera()
+                        .addAzimuth(-dx * MOUSE_SENSITIVITY)
+                        .addZenith(-dy * MOUSE_SENSITIVITY));
+            }
+        };
+        canvasPanel.addMouseListener(mouse);            //mousePressed
+        canvasPanel.addMouseMotionListener(mouse);      //mouseDragged
+
+        //keys: only remember what is held, the movement is done in update()
+        canvasPanel.addKeyListener(new KeyAdapter() {
             @Override
             public void keyPressed(KeyEvent e) {
-                //todo add control
+                pressedKeys.add(e.getKeyCode());
             }
 
             @Override
-            public void keyReleased(KeyEvent e){
-                //todo add control
+            public void keyReleased(KeyEvent e) {
+                pressedKeys.remove(e.getKeyCode());
             }
         });
+
+        //window lost focus -> keyReleased won't come, so forget the keys, otherwise the camera keeps moving
+        canvasPanel.addFocusListener(new FocusAdapter() {
+            @Override
+            public void focusLost(FocusEvent e) {
+                pressedKeys.clear();
+            }
+        });
+    }
+
+    //one frame of the loop
+    private void tick() {
+        long now = System.nanoTime();
+        double dt = (now - lastTime) / 1_000_000_000.0;    //seconds since the last frame
+        lastTime = now;
+        dt = Math.min(dt, 0.1);                             //after a freeze don't jump
+
+        update(dt);
+        drawScene();
+    }
+
+    //everything that changes in time: speed * dt, so the movement is the same on a slow and a fast computer
+    private void update(double dt) {
+        Camera camera = sceneModel.getCamera();
+        double move = MOVE_SPEED * dt;
+
+        //if, not switch -> more keys at once work (W + A = diagonally)
+        if (pressedKeys.contains(KeyEvent.VK_W))       camera = camera.forward(move);
+        if (pressedKeys.contains(KeyEvent.VK_S))       camera = camera.backward(move);
+        if (pressedKeys.contains(KeyEvent.VK_A))       camera = camera.left(move);
+        if (pressedKeys.contains(KeyEvent.VK_D))       camera = camera.right(move);
+        if (pressedKeys.contains(KeyEvent.VK_SPACE))   camera = camera.up(move);
+        if (pressedKeys.contains(KeyEvent.VK_SHIFT)) camera = camera.down(move);
+
+        sceneModel.setCamera(camera);
     }
 
     private void drawScene() {
