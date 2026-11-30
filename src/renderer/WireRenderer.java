@@ -58,7 +58,7 @@ public class WireRenderer implements Renderer {
         }
     }
 
-    public void render(List<Solid> solids) {
+    public void render(List<? extends Solid> solids) {
         for (var target : solids)
             render(target);
     }

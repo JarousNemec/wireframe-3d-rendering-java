@@ -4,7 +4,7 @@ import transforms.Point3D;
 
 import java.util.ArrayList;
 
-public class Arrow extends Solid{
+public class Arrow extends TransformableSolid {
 
     public Arrow(){
         //zatím nemáme celou pipeline proto to musíme zadat souřadnicích okna

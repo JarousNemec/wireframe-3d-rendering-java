@@ -4,7 +4,7 @@ import transforms.Point3D;
 
 //cube, edge 1, center in origin
 //source: https://en.wikipedia.org/wiki/Cube
-public class Cube extends Solid {
+public class Cube extends TransformableSolid {
 
     public Cube() {
         //Four corners of the bottom square, then the same four corners one unit higher.

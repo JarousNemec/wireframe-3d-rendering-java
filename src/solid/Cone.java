@@ -6,7 +6,7 @@ import transforms.Point3D;
 //source: https://en.wikipedia.org/wiki/Cone
 //example: https://www.songho.ca/opengl/gl_cylinder.html (base radius 0 -> cone)
 //circle: x = r * cos(t), y = r * sin(t) -> https://en.wikipedia.org/wiki/Circle
-public class Cone extends Solid {
+public class Cone extends TransformableSolid {
     public static final int DEFAULT_SEGMENT_COUNT = 16;
     public static final double DEFAULT_RADIUS = 0.5;
     private final int segments;

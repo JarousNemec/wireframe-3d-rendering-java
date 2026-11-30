@@ -4,7 +4,7 @@ import transforms.Point3D;
 
 //pyramid: square base 1x1 + top, height 1
 //source: https://en.wikipedia.org/wiki/Square_pyramid
-public class Pyramid extends Solid {
+public class Pyramid extends TransformableSolid {
 
     public Pyramid() {
         //Four corners of the square base and one top point above its center.

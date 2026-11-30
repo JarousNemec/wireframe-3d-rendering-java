@@ -7,7 +7,7 @@ import transforms.Point3D;
 //source: https://en.wikipedia.org/wiki/Regular_icosahedron
 //example: https://www.songho.ca/opengl/gl_sphere.html (section IcoSphere)
 //rings at elevation ±atan(1/2) = ±26.565°, sin(atan(1/2)) = 1/sqrt(5) -> ring height R/sqrt(5), ring radius 2R/sqrt(5)
-public class Icosahedron extends Solid {
+public class Icosahedron extends TransformableSolid {
     public static final double DEFAULT_RADIUS = 0.5;
     private final double radius;        //R, center -> vertex
 

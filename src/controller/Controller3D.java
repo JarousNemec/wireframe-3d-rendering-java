@@ -58,11 +58,6 @@ public class Controller3D {
     }
 
     private void initSolids(){
-        //axes
-        sceneModel.addSolid(new AxisX());
-        sceneModel.addSolid(new AxisY());
-        sceneModel.addSolid(new AxisZ());
-
         //arrow
         sceneModel.addSolid(new Arrow());
 
@@ -109,6 +104,7 @@ public class Controller3D {
         canvasPanel.getRaster().clear();
         //view matrix every frame, so camera movement shows up
         renderer.setViewMatrix(sceneModel.getCamera().getViewMatrix());
+        renderer.render(sceneModel.getAxes());
         renderer.render(sceneModel.getSolids());
 
         canvasPanel.repaint();

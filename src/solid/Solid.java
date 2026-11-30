@@ -35,12 +35,8 @@ public abstract class Solid {
         ib.addAll(Arrays.asList(i));
     }
 
+    //only reading here (renderer needs it), the setter is in TransformableSolid
     public Mat4 getModelMatrix(){
         return modelMatrix;
-    }
-
-    public void setModelMatrix(Mat4 modelMatrix){
-        if(modelMatrix != null)
-            this.modelMatrix = modelMatrix;
     }
 }

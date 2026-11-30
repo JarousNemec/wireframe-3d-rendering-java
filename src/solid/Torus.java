@@ -5,7 +5,7 @@ import transforms.Point3D;
 //torus: small circles (tube) placed around big circle
 //source: https://en.wikipedia.org/wiki/Torus (section Geometry)
 //example: https://www.songho.ca/opengl/gl_torus.html
-public class Torus extends Solid {
+public class Torus extends TransformableSolid {
     public static final int DEFAULT_BIG_COUNT = 24;
     public static final int DEFAULT_SMALL_COUNT = 12;
     public static final double DEFAULT_BIG_RADIUS = 0.35;

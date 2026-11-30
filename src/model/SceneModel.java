@@ -1,20 +1,32 @@
 package model;
 
+import solid.AxisX;
+import solid.AxisY;
+import solid.AxisZ;
 import solid.Solid;
+import solid.TransformableSolid;
 import transforms.Camera;
 import transforms.Mat4;
 
 import java.util.ArrayList;
 import java.util.List;
 
-//all solids of the scene (the renderer draws them in this order) + camera
+//all solids of the scene (the renderer draws them in this order) + axes + camera
 public class SceneModel {
-    private final List<Solid> solids;
+    //only transformable solids, so axes can't even be added here
+    private final List<TransformableSolid> solids;
+    //axes are kept apart from the solids, so they are never selected or transformed by a model matrix
+    private final List<Solid> axes;
     private Camera camera;
 
     public SceneModel() {
         this.solids = new ArrayList<>();
+        this.axes = List.of(new AxisX(), new AxisY(), new AxisZ());   //fixed, can't be added or removed
         this.camera = new Camera();
+    }
+
+    public List<Solid> getAxes() {
+        return axes;
     }
 
     public Camera getCamera() {
@@ -27,7 +39,7 @@ public class SceneModel {
             this.camera = camera;
     }
 
-    public List<Solid> getSolids() {
+    public List<TransformableSolid> getSolids() {
         return solids;
     }
 
@@ -35,20 +47,20 @@ public class SceneModel {
         return solids.size();
     }
 
-    public Solid getSolid(int index) {
+    public TransformableSolid getSolid(int index) {
         return solids.get(index);
     }
 
-    public boolean contains(Solid solid) {
+    public boolean contains(TransformableSolid solid) {
         return solids.contains(solid);
     }
 
-    public void addSolid(Solid solid) {
+    public void addSolid(TransformableSolid solid) {
         solids.add(solid);
     }
 
     //adds the solid and places it into the scene with the given model matrix
-    public void addSolid(Solid solid, Mat4 modelMatrix) {
+    public void addSolid(TransformableSolid solid, Mat4 modelMatrix) {
         solid.setModelMatrix(modelMatrix);
         solids.add(solid);
     }
@@ -57,7 +69,7 @@ public class SceneModel {
         solids.clear();
     }
 
-    public void removeSolid(Solid solid) {
+    public void removeSolid(TransformableSolid solid) {
         solids.remove(solid);
     }
 }

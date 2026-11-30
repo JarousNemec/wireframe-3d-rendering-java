@@ -7,7 +7,7 @@ import transforms.Point3D;
 //source: https://en.wikipedia.org/wiki/Torus_knot (section Geometrical representation)
 //example: https://www.songho.ca/opengl/gl_torus.html#example_knot
 //wiki: x = r * cos(pt), y = r * sin(pt), z = -sin(qt), r = cos(qt) + 2, here p = 2, q = 3 and own radii
-public class TorusKnot extends Solid {
+public class TorusKnot extends TransformableSolid {
     public static final int DEFAULT_COUNT = 96;
     public static final int DEFAULT_SMALL_COUNT = 8;
     public static final double DEFAULT_BIG_RADIUS = 0.3;

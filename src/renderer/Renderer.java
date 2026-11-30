@@ -6,5 +6,5 @@ import java.util.List;
 
 public interface Renderer {
     void render(Solid solid);
-    void render(List<Solid> solids);
+    void render(List<? extends Solid> solids);
 }

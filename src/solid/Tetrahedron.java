@@ -4,7 +4,7 @@ import transforms.Point3D;
 
 //tetrahedron: triangle base + top
 //source: https://en.wikipedia.org/wiki/Tetrahedron
-public class Tetrahedron extends Solid {
+public class Tetrahedron extends TransformableSolid {
 
     public Tetrahedron() {
         //The base is an equilateral triangle, its corners are evenly spread on a circle.

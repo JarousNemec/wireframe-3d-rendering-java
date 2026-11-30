@@ -6,7 +6,7 @@ import transforms.Point3D;
 //source: https://en.wikipedia.org/wiki/Spherical_coordinate_system
 //example: https://www.songho.ca/opengl/gl_sphere.html (UV sphere: stacks + sectors)
 //wiki measures the angle from the Z axis (θ), here it is from the equator, so sin and cos are swapped
-public class Sphere extends Solid {
+public class Sphere extends TransformableSolid {
     public static final int DEFAULT_CIRCLE_COUNT = 9;
     public static final int DEFAULT_POINTS_ON_CIRCLE = 16;
     public static final double DEFAULT_RADIUS = 0.5;

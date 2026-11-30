@@ -6,7 +6,7 @@ import transforms.Point3D;
 //source: https://en.wikipedia.org/wiki/Prism_(geometry)
 //example: https://www.songho.ca/opengl/gl_cylinder.html (same construction as cylinder, star instead of circle)
 //circle: x = r * cos(t), y = r * sin(t) -> https://en.wikipedia.org/wiki/Circle
-public class StarPrism extends Solid {
+public class StarPrism extends TransformableSolid {
     public static final int DEFAULT_TIP_COUNT = 5;
     public static final double DEFAULT_OUTER_RADIUS = 0.5;
     public static final double DEFAULT_INNER_RADIUS = 0.2;
