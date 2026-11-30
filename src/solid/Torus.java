@@ -3,14 +3,35 @@ package solid;
 import transforms.Point3D;
 
 //torus: small circles (tube) placed around big circle
+//source: https://en.wikipedia.org/wiki/Torus (section Geometry)
+//example: https://www.songho.ca/opengl/gl_torus.html
 public class Torus extends Solid {
+    public static final int DEFAULT_BIG_COUNT = 24;
+    public static final int DEFAULT_SMALL_COUNT = 12;
+    public static final double DEFAULT_BIG_RADIUS = 0.35;
+    public static final double DEFAULT_SMALL_RADIUS = 0.15;
+    private final int bigCount;         //small circles around
+    private final int smallCount;       //points on small circle
+    private final double bigRadius;     //R, center -> middle of tube
+    private final double smallRadius;   //r, tube
 
     public Torus() {
-        int bigCount = 24;              //small circles around
-        int smallCount = 12;            //points on small circle
-        double bigRadius = 0.35;        //R, center -> middle of tube
-        double smallRadius = 0.15;      //r, tube
+        this.bigCount = DEFAULT_BIG_COUNT;
+        this.smallCount = DEFAULT_SMALL_COUNT;
+        this.bigRadius = DEFAULT_BIG_RADIUS;
+        this.smallRadius = DEFAULT_SMALL_RADIUS;
+        calculatePoints();
+    }
 
+    public Torus(int bigCount, int smallCount, double bigRadius, double smallRadius) {
+        this.bigCount = bigCount;
+        this.smallCount = smallCount;
+        this.bigRadius = bigRadius;
+        this.smallRadius = smallRadius;
+        calculatePoints();
+    }
+
+    private void calculatePoints() {
         //We walk around the big circle and at every step we put one small circle (cross-section of the tube).
         //index = i * smallCount + j (small circle i, point j)
         for (int i = 0; i < bigCount; i++) {

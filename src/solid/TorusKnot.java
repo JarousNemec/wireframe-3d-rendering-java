@@ -4,15 +4,40 @@ import transforms.Point3D;
 
 //torus knot (trefoil): like torus, but middle of tube
 //goes 2x around Z axis and 3x up/down
+//source: https://en.wikipedia.org/wiki/Torus_knot (section Geometrical representation)
+//example: https://www.songho.ca/opengl/gl_torus.html#example_knot
+//wiki: x = r * cos(pt), y = r * sin(pt), z = -sin(qt), r = cos(qt) + 2, here p = 2, q = 3 and own radii
 public class TorusKnot extends Solid {
+    public static final int DEFAULT_COUNT = 96;
+    public static final int DEFAULT_SMALL_COUNT = 8;
+    public static final double DEFAULT_BIG_RADIUS = 0.3;
+    public static final double DEFAULT_KNOT_RADIUS = 0.12;
+    public static final double DEFAULT_SMALL_RADIUS = 0.05;
+    private final int count;            //small circles along knot
+    private final int smallCount;       //points on small circle
+    private final double bigRadius;     //R
+    private final double knotRadius;    //k, how far from big circle
+    private final double smallRadius;   //r, tube
 
     public TorusKnot() {
-        int count = 96;                 //small circles along knot
-        int smallCount = 8;             //points on small circle
-        double bigRadius = 0.3;         //R
-        double knotRadius = 0.12;       //k, how far from big circle
-        double smallRadius = 0.05;      //r, tube
+        this.count = DEFAULT_COUNT;
+        this.smallCount = DEFAULT_SMALL_COUNT;
+        this.bigRadius = DEFAULT_BIG_RADIUS;
+        this.knotRadius = DEFAULT_KNOT_RADIUS;
+        this.smallRadius = DEFAULT_SMALL_RADIUS;
+        calculatePoints();
+    }
 
+    public TorusKnot(int count, int smallCount, double bigRadius, double knotRadius, double smallRadius) {
+        this.count = count;
+        this.smallCount = smallCount;
+        this.bigRadius = bigRadius;
+        this.knotRadius = knotRadius;
+        this.smallRadius = smallRadius;
+        calculatePoints();
+    }
+
+    private void calculatePoints() {
         //We walk along the knot and at every step we put one small circle around it, like in the torus.
         //index = i * smallCount + j (small circle i, point j)
         for (int i = 0; i < count; i++) {

@@ -4,20 +4,34 @@ import transforms.Point3D;
 
 //icosahedron (20 triangles), layers top -> bottom:
 //top point, upper ring 5, lower ring 5 (turned 36°), bottom point
+//source: https://en.wikipedia.org/wiki/Regular_icosahedron
+//example: https://www.songho.ca/opengl/gl_sphere.html (section IcoSphere)
+//rings at elevation ±atan(1/2) = ±26.565°, sin(atan(1/2)) = 1/sqrt(5) -> ring height R/sqrt(5), ring radius 2R/sqrt(5)
 public class Icosahedron extends Solid {
+    public static final double DEFAULT_RADIUS = 0.5;
+    private final double radius;        //R, center -> vertex
 
     public Icosahedron() {
+        this.radius = DEFAULT_RADIUS;
+        calculatePoints();
+    }
+
+    public Icosahedron(double radius) {
+        this.radius = radius;
+        calculatePoints();
+    }
+
+    private void calculatePoints() {
         double angleStep = 2 * Math.PI / 5;     //72°
         //These two numbers make all edges the same length (regular icosahedron).
-        //R = 0.5 (center -> vertex)
-        //ring height = R / sqrt(5) = 0.224
-        //ring radius = 2R / sqrt(5) = 0.447
-        double ringHeight = 0.224;
-        double ringRadius = 0.447;
+        //ring height = R / sqrt(5)    (0.224 for R = 0.5)
+        //ring radius = 2R / sqrt(5)   (0.447 for R = 0.5)
+        double ringHeight = radius / Math.sqrt(5);
+        double ringRadius = 2 * radius / Math.sqrt(5);
 
         //The top point sits on the Z axis.
         //v0
-        vb.add(new Point3D(0, 0, 0.5));
+        vb.add(new Point3D(0, 0, radius));
 
         //Upper ring is a pentagon a bit below the top point.
         //v1 .. v5
@@ -36,7 +50,7 @@ public class Icosahedron extends Solid {
 
         //The bottom point sits on the Z axis, opposite to the top one.
         //v11
-        vb.add(new Point3D(0, 0, -0.5));
+        vb.add(new Point3D(0, 0, -radius));
 
         //In each step we add the 6 edges that belong to one position on the rings (5 x 6 = 30 edges).
         int top = 0;

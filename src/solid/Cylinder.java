@@ -3,15 +3,32 @@ package solid;
 import transforms.Point3D;
 
 //cylinder: bottom circle + top circle + vertical edges
+//source: https://en.wikipedia.org/wiki/Cylinder
+//example: https://www.songho.ca/opengl/gl_cylinder.html
+//circle: x = r * cos(t), y = r * sin(t) -> https://en.wikipedia.org/wiki/Circle
 public class Cylinder extends Solid {
+    public static final int DEFAULT_SEGMENT_COUNT = 16;
+    public static final double DEFAULT_RADIUS = 0.5;
+    private final int segments;         //points on circle
+    private final double radius;
 
     public Cylinder() {
-        int segments = 16;              //points on circle
-        double radius = 0.5;
+        this.segments = DEFAULT_SEGMENT_COUNT;
+        this.radius = DEFAULT_RADIUS;
+        calculatePoints();
+    }
+
+    public Cylinder(int segments, double radius) {
+        this.segments = segments;
+        this.radius = radius;
+        calculatePoints();
+    }
+
+    private void calculatePoints() {
         double angleStep = 2 * Math.PI / segments;  //360° / n
 
         //Points of the bottom circle, we go around it with a constant angle step.
-        //v0 .. v15
+        //v0 .. v(n - 1)
         //x = r * cos(a), y = r * sin(a)
         for (int i = 0; i < segments; i++) {
             double angle = i * angleStep;
@@ -19,7 +36,8 @@ public class Cylinder extends Solid {
         }
 
         //The top circle is the same, only moved up.
-        //v16 .. v31
+        //v(n) .. v(2n - 1)
+        //x = r * cos(a), y = r * sin(a)
         for (int i = 0; i < segments; i++) {
             double angle = i * angleStep;
             vb.add(new Point3D(radius * Math.cos(angle), radius * Math.sin(angle), 0.5));

@@ -3,16 +3,37 @@ package solid;
 import transforms.Point3D;
 
 //star prism: like cylinder, points alternate tip / inner corner
+//source: https://en.wikipedia.org/wiki/Prism_(geometry)
+//example: https://www.songho.ca/opengl/gl_cylinder.html (same construction as cylinder, star instead of circle)
+//circle: x = r * cos(t), y = r * sin(t) -> https://en.wikipedia.org/wiki/Circle
 public class StarPrism extends Solid {
+    public static final int DEFAULT_TIP_COUNT = 5;
+    public static final double DEFAULT_OUTER_RADIUS = 0.5;
+    public static final double DEFAULT_INNER_RADIUS = 0.2;
+    private final int tips;             //how many tips the star has
+    private final double outerRadius;   //tip
+    private final double innerRadius;   //inner corner
 
     public StarPrism() {
-        int count = 10;                 //5 tips + 5 inner corners
-        double outerRadius = 0.5;       //tip
-        double innerRadius = 0.2;       //inner corner
-        double angleStep = 2 * Math.PI / count;     //36°
+        this.tips = DEFAULT_TIP_COUNT;
+        this.outerRadius = DEFAULT_OUTER_RADIUS;
+        this.innerRadius = DEFAULT_INNER_RADIUS;
+        calculatePoints();
+    }
+
+    public StarPrism(int tips, double outerRadius, double innerRadius) {
+        this.tips = tips;
+        this.outerRadius = outerRadius;
+        this.innerRadius = innerRadius;
+        calculatePoints();
+    }
+
+    private void calculatePoints() {
+        int count = 2 * tips;           //tips + inner corners
+        double angleStep = 2 * Math.PI / count;     //360° / n
 
         //Points of the bottom star, the distance from the center switches between far and near.
-        //v0 .. v9
+        //v0 .. v(n - 1)
         //x = r * cos(a), y = r * sin(a)
         for (int i = 0; i < count; i++) {
             double angle = i * angleStep;
@@ -23,7 +44,7 @@ public class StarPrism extends Solid {
         }
 
         //The top star is the same, only moved up.
-        //v10 .. v19
+        //v(n) .. v(2n - 1)
         for (int i = 0; i < count; i++) {
             double angle = i * angleStep;
             double radius = innerRadius;

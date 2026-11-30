@@ -2,12 +2,29 @@ package solid;
 
 import transforms.Point3D;
 
-//cone: circle at bottom + apex
+//cone: circle at bottom + top
+//source: https://en.wikipedia.org/wiki/Cone
+//example: https://www.songho.ca/opengl/gl_cylinder.html (base radius 0 -> cone)
+//circle: x = r * cos(t), y = r * sin(t) -> https://en.wikipedia.org/wiki/Circle
 public class Cone extends Solid {
+    public static final int DEFAULT_SEGMENT_COUNT = 16;
+    public static final double DEFAULT_RADIUS = 0.5;
+    private final int segments;
+    private final double radius;
 
     public Cone() {
-        int segments = 16;              //points on circle
-        double radius = 0.5;
+        this.segments = DEFAULT_SEGMENT_COUNT;
+        this.radius = DEFAULT_RADIUS;
+        calculatePoints();
+    }
+
+    public Cone(int segments, double radius){
+        this.segments = segments;
+        this.radius = radius;
+        calculatePoints();
+    }
+
+    private void calculatePoints() {
         double angleStep = 2 * Math.PI / segments;  //360° / n
 
         //Points of the bottom circle, we go around it with a constant angle step.
@@ -20,19 +37,19 @@ public class Cone extends Solid {
             vb.add(new Point3D(x, y, -0.5));
         }
 
-        //The apex is a single point above the center of the circle.
+        //The top is a single point above the center of the circle.
         //v16
         vb.add(new Point3D(0, 0, 0.5));
-        int apex = segments;
+        int top = segments;
 
-        //Every circle point is joined with the next one and with the apex.
+        //Every circle point is joined with the next one and with the top.
         for (int i = 0; i < segments; i++) {
             int next = i + 1;
             if (next == segments)
                 next = 0;               //last -> first
 
             addIndices(i, next);        //circle
-            addIndices(i, apex);        //side
+            addIndices(i, top);         //side
         }
     }
 }

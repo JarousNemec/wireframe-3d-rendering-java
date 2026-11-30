@@ -67,7 +67,7 @@ public class Controller3D {
         sceneModel.addSolid(new Arrow());
 
         //two rows behind the world center, every solid is about 1 unit big, so they have 1.2 unit of space between them
-        //the back row is a big higher, otherwise the front row would cover it
+        //the back row is a bit higher, otherwise the front row would cover it
         sceneModel.addSolid(new Tetrahedron(), new Mat4Transl(-2.4, 2, 0.5));
         sceneModel.addSolid(new Cube(), new Mat4Transl(-1.2, 2, 0.5));
         sceneModel.addSolid(new Pyramid(), new Mat4Transl(0, 2, 0.5));

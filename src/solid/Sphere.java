@@ -3,13 +3,32 @@ package solid;
 import transforms.Point3D;
 
 //sphere: horizontal circles (parallels) + vertical lines (meridians)
+//source: https://en.wikipedia.org/wiki/Spherical_coordinate_system
+//example: https://www.songho.ca/opengl/gl_sphere.html (UV sphere: stacks + sectors)
+//wiki measures the angle from the Z axis (θ), here it is from the equator, so sin and cos are swapped
 public class Sphere extends Solid {
+    public static final int DEFAULT_CIRCLE_COUNT = 9;
+    public static final int DEFAULT_POINTS_ON_CIRCLE = 16;
+    public static final double DEFAULT_RADIUS = 0.5;
+    private final int circles;          //bottom -> top, first and last = poles
+    private final int pointsOnCircle;
+    private final double radius;        //R
 
     public Sphere() {
-        int circles = 9;                //bottom -> top, first and last = poles
-        int pointsOnCircle = 16;
-        double radius = 0.5;
+        this.circles = DEFAULT_CIRCLE_COUNT;
+        this.pointsOnCircle = DEFAULT_POINTS_ON_CIRCLE;
+        this.radius = DEFAULT_RADIUS;
+        calculatePoints();
+    }
 
+    public Sphere(int circles, int pointsOnCircle, double radius) {
+        this.circles = circles;
+        this.pointsOnCircle = pointsOnCircle;
+        this.radius = radius;
+        calculatePoints();
+    }
+
+    private void calculatePoints() {
         //We go from the bottom pole to the top one and at every height we put one horizontal circle.
         //index = i * pointsOnCircle + j (circle i, point j)
         for (int i = 0; i < circles; i++) {

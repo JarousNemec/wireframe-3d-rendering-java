@@ -3,6 +3,7 @@ package solid;
 import transforms.Point3D;
 
 //cube, edge 1, center in origin
+//source: https://en.wikipedia.org/wiki/Cube
 public class Cube extends Solid {
 
     public Cube() {
