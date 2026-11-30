@@ -1,0 +1,88 @@
+﻿Úloha 3: Transformace a zobrazení drátového modelu 3D tělesa
+Vytvořte program pro transformaci a zobrazení drátového modelu jednoduché grafické prostorové scény. Scéna MUSÍ být složená alespoň ze TŘÍ těles z každé skupiny, mimo cvičení (a nesmí být duplicitní).
+
+POVINNÉ
+1. TĚLESA
+Scéna se musí skládat z alespoň TŘÍ těles z každé skupiny. Kromě objektů vytvořených na cvičení (krychle, šipka nebo trojuhelník se nepočítají). Duplicitní tělesa se do hodnocení nepočítají.
+
+Všechny skupiny těles jsou k dispozici v souboru solids.pdf
+Pro jednotlivé objekty scény implementujte modelovací transformace:
+posunutí,
+otočení,
+změnu měřítka,
+BONUS 1: doplňte program o nastavení jak globální, tak i lokální transformaci tělesa.
+BONUS 2: při transformaci aktivního tělesa přidejte do jeho středu gizmo.
+Objekt, který chci transformovat, by měl být vhodně označen - aktivní selekce objektu. Při kliknutí na objekt řešte změnu barvy drátového modelu, např. žlutá.
+2. KAMERA (Pozorovatel scény)
+Implementujte pohledovou transformaci, tzv. kameru. (třída Camera v transforms)
+Implementujte perspektivní i pravoúhlou projekci, tzv. transformaci zobrazovacího modelu.
+Implementujte interaktivní ovládání myší (rozhlížení) a klávesnicí:
+WSAD – dopředu, dozadu, vlevo, vpravo,
+QE - natočení doleva/doprava,
+SHIFT - nahoru,
+CTRL - dolů.
+3. OŘEZÁNÍ
+Soustřeďte se na správné ořezávání jednotlivých hran zobrazovacím objemem, stačí tzv. přísné ořezání, tj. zahazování hran, které částečně leží mimo zobrazovací objem.
+
+4. ZOBRAZENÍ OSY X, Y, Z
+Pro kontrolu projekce a ostatních transformací je vhodné zobrazovat osy souřadnicového systému scény jako objekt scény (tři barevné úsečky), transformovaný zvolenou projekční a pohledovou maticí, nikoli modelovací transformací.
+
+Osa X - Červená
+Osa Y - Zelená
+Osa Z - Modrá
+5. KUBIKY
+Doplňte program pro vykreslení hladkých křivek (Fergusonova, Bézierova a Coonsova kubika) pomocí zadaných čtyř pevných řídících bodů.
+
+Použijte definice kubik pomocí matic!
+Koncové body umístěte ve význačných bodech zvoleného tělesa, například v protilehlých vrcholech krychle.
+Ostatní body umístěte tak, aby bylo vidět zakřivení křivky v prostoru.
+V případě parametrických křivek jde o implementaci specifických útvarů. Např. Vivianiho křivka, Kuželová spirála, Butterfly curve apod.
+BONUSY
+Bonus 1
+Vytvořte animaci v čase pro některá tělesa. Může se jednat o pohyb nebo u parametrických těles o změnu tvaru plochy.
+
+Bonus 2
+Doplňte program o zobrazení zadané parametrické plochy definované v kartézských, sférických nebo cylindrických souřadnicích. Lze využít i bikubické plochy v transforms. Může se jednat např. o torus, helikoid, válcová plachta apod.
+
+Bonus 3
+Aplikaci vhodně doplňte o UI prvky. Například:
+
+key bindings,
+informace o stavu (aktivní těleso, projekce ...),
+slider pro změnu přesnosti křivek,
+a podobně ...
+Pravidla odevzdání úloh
+AUTO-EVALVAČNÍ TABULKA se nachází v dolní části úkolu. Projekty odevzdávejte prostřednictvím Moodle:
+
+Kurz PGRF1 -> Úkoly -> Úloha 03
+Veškeré soubory související s prací odevzdávejte zabalené v archivu ve formátu zip
+
+Soubor pojmenujte ve tvaru cviceni_prijmeni_jmeno.zip bez diakritiky (např. c03_novak_vaclav.zip ).
+Pokud nevíte číslo cvičení, které navštěvujete, podívejte se do rozvrhu.
+Soubor bude obsahovat následující adresářovou strukturu:
+
+📦 c0X_novak_vaclav.zip
+│
+└── 📂c0X_novak_vaclav
+    │   📋 README.md
+    │
+    └── 📂 src                                - POVINNÉ
+    │   └─    ZDROJOVÉ
+    │   └─    SOUBORY
+    │   └─    PROGRAMU
+    │
+    └── 📂 doc
+        └─   📃PozadavkyPGRF1_Task3_2026.docx - POVINNÉ
+
+Před odevzdáním si vyzkoušejte rozbalení archivu a funkčnost odevzdávaného projektu.
+
+Hodnocení
+Při hodnocení je kladen důraz na funkčnost programu pro libovolně zadané koncové body, na přesnost vykreslení a na kvalitu návrhu a čitelnost kódu.
+
+Zdrojový kód musí být logicky členěn, formátován a strukturován a bude v rozumné míře komentován s vhodně volenými názvy tříd, proměnných, metod atd. Je velmi doporučeno použít funkci přeformátování zdrojového souboru.
+Kód vhodně rozdělte do rozhraní a tříd. Kód očistěte od ladicích či pokusných nefunkčních částí.
+V žádném případě nepřibalujte adresář bin se soubory *.class.
+Pokud aplikace vyžaduje další binární soubory (obrázky, data) ponechejte je tak, aby byly ve stejné relativní cestě vůči hlavnímu adresáři, jako je to ve vašem projektu. Tzn. ponechejte celou adresářovou strukturu projektu bez adresáře bin.
+Soubor README.md může sloužit čistě pro komentáře nebo poznámky k implementaci. Neslouží jako náhrada auto-evalvační tabulky!
+3D Tělesa - Seznam.pdf 3D Tělesa - Seznam.pdf19. listopadu 2026, 12.23
+PozadavkyPGRF1_Task3_2026.docx PozadavkyPGRF1_Task3_2026.docx24. září 2026, 04.39
