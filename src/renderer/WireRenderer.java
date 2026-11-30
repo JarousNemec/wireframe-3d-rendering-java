@@ -24,20 +24,33 @@ public class WireRenderer implements Renderer {
 
     public void render(Solid solid) {
         var vertices = solid.getVb();
+
+        //model space -> world space -> view camera space -> clip space
+        //do it once for all point saving lots of operations on repeating same MVP matrix calculations
+        Mat4 mvp = solid.getModelMatrix().mul(viewMatrix).mul(projMatrix);
+
+        //Apply the MVP matrix once to every point to minimize operations over one point, because it is enough to apply the MVP matrix only once to each point
+        Point3D[] csVertices = new Point3D[vertices.size()];
+        for (int i = 0; i < vertices.size(); i++) {
+            csVertices[i] = vertices.get(i).mul(mvp);
+        }
+
+        //get the order of connections between points
         var indexes = solid.getIb();
+
+        //set color before cycle because whole solid has one same solid color
+        lineRasterizer.setColor(solid.getColor());
         for (int i = 0; i < indexes.size() - 1; i = i + 2) {
 
             var indexA = indexes.get(i);
             var indexB = indexes.get(i + 1);
 
-            var pA = vertices.get(indexA);
-            var pB = vertices.get(indexB);
-            //model space -> world space -> view camera space -> clip space
-            pA = pA.mul(solid.getModelMatrix()).mul(viewMatrix).mul(projMatrix);
-            pB = pB.mul(solid.getModelMatrix()).mul(viewMatrix).mul(projMatrix);
+            //model space, world space, view camera space, clip space
+            var pA = csVertices[indexA];
+            var pB = csVertices[indexB];
 
-            //clipping - strict: edge is thrown away if any of its points is outside
-            //(points behind the camera are thrown away here too, so w > 0 for the division below)
+            //clip
+            //edge is thrown away if any of its points is outside
             if (!isInside(pA) || !isInside(pB))
                 continue;
 
@@ -46,18 +59,19 @@ public class WireRenderer implements Renderer {
             Vec3D vB = pB.mul(1 / pB.getW()).ignoreW();
 
             //transform to window
-            vA = vA.mul(new Vec3D(1, -1, 1))
-                    .add(new Vec3D(1, 1, 0))
-                    .mul(new Vec3D(((double) width - 1) / 2, ((double) height - 1) / 2, 1));
+            vA = transformToWindow(vA);
+            vB = transformToWindow(vB);
 
-            vB = vB.mul(new Vec3D(1, -1, 1))
-                    .add(new Vec3D(1, 1, 0))
-                    .mul(new Vec3D(((double) width - 1) / 2, ((double) height - 1) / 2, 1));
-
-            lineRasterizer.setColor(solid.getColor());
+            //rasterize the edge
             lineRasterizer.rasterize((int) vA.getX(), (int) vA.getY(), (int) vB.getX(), (int) vB.getY());
-            lineRasterizer.resetColor();
         }
+        lineRasterizer.resetColor();
+    }
+
+    private Vec3D transformToWindow(Vec3D vec) {
+        return vec.mul(new Vec3D(1, -1, 1))
+                .add(new Vec3D(1, 1, 0))
+                .mul(new Vec3D(((double) this.width - 1) / 2, ((double) this.height - 1) / 2, 1));
     }
 
     //is point inside the view volume (clip space, before dividing by w)
