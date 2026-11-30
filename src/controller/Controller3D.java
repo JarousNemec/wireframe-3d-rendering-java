@@ -33,6 +33,11 @@ public class Controller3D {
     //Renderer
     private final WireRenderer renderer;
 
+    //Projections, switched by P
+    private final Mat4 perspectiveMat;
+    private final Mat4 orthoMat;
+    private boolean perspective = true;
+
     //Loop - Timer runs in the Swing thread, so no synchronization with painting is needed
     private final Timer loop = new Timer(16, e -> tick());     //~60 fps
     private long lastTime;
@@ -50,17 +55,21 @@ public class Controller3D {
         initSolids();
         initListeners();
 
-        Mat4 projMat = new Mat4PerspRH(Math.toRadians(90),
-                (double) canvasPanel.getRaster().getHeight() / canvasPanel.getRaster().getWidth(),
-                0.1,
-                100);
+        int width = canvasPanel.getRaster().getWidth();
+        int height = canvasPanel.getRaster().getHeight();
+
+        //perspective: field of view 90°, aspect = height / width
+        perspectiveMat = new Mat4PerspRH(Math.toRadians(90), (double) height / width, 0.1, 100);
+        //ortho: visible box 6 units high, width by the window ratio, no shrinking with distance
+        double orthoHeight = 6;
+        orthoMat = new Mat4OrthoRH(orthoHeight * width / height, orthoHeight, 0.1, 100);
 
         // Rasterizers
         LineRasterizer lineRasterizer = new LineRasterizerTrivial(canvasPanel.getRaster());
         renderer = new WireRenderer(lineRasterizer);
-        renderer.setProjMatrix(projMat);
-        renderer.setWidth(canvasPanel.getRaster().getWidth());
-        renderer.setHeight(canvasPanel.getRaster().getHeight());
+        renderer.setProjMatrix(perspectiveMat);
+        renderer.setWidth(width);
+        renderer.setHeight(height);
 
         //start the loop at the end, when the renderer and the scene are ready
         lastTime = System.nanoTime();
@@ -124,6 +133,12 @@ public class Controller3D {
             @Override
             public void keyPressed(KeyEvent e) {
                 pressedKeys.add(e.getKeyCode());
+
+                //switch the projection once per press, not every frame while P is held
+                if (e.getKeyCode() == KeyEvent.VK_P) {
+                    perspective = !perspective;
+                    renderer.setProjMatrix(perspective ? perspectiveMat : orthoMat);
+                }
             }
 
             @Override
@@ -156,14 +171,17 @@ public class Controller3D {
     private void update(double dt) {
         Camera camera = sceneModel.getCamera();
         double move = MOVE_SPEED * dt;
+        double turn = TURN_SPEED * dt;
 
         //if, not switch -> more keys at once work (W + A = diagonally)
         if (pressedKeys.contains(KeyEvent.VK_W))       camera = camera.forward(move);
         if (pressedKeys.contains(KeyEvent.VK_S))       camera = camera.backward(move);
         if (pressedKeys.contains(KeyEvent.VK_A))       camera = camera.left(move);
         if (pressedKeys.contains(KeyEvent.VK_D))       camera = camera.right(move);
-        if (pressedKeys.contains(KeyEvent.VK_SPACE))   camera = camera.up(move);
-        if (pressedKeys.contains(KeyEvent.VK_SHIFT)) camera = camera.down(move);
+        if (pressedKeys.contains(KeyEvent.VK_SHIFT))   camera = camera.up(move);
+        if (pressedKeys.contains(KeyEvent.VK_CONTROL)) camera = camera.down(move);
+        if (pressedKeys.contains(KeyEvent.VK_Q))       camera = camera.addAzimuth(turn);   //turn left
+        if (pressedKeys.contains(KeyEvent.VK_E))       camera = camera.addAzimuth(-turn);  //turn right
 
         sceneModel.setCamera(camera);
     }

@@ -4,6 +4,7 @@ import rasterize.LineRasterizer;
 import solid.Solid;
 import transforms.Mat4;
 import transforms.Mat4Identity;
+import transforms.Point3D;
 import transforms.Vec3D;
 
 import java.util.List;
@@ -35,11 +36,12 @@ public class WireRenderer implements Renderer {
             pA = pA.mul(solid.getModelMatrix()).mul(viewMatrix).mul(projMatrix);
             pB = pB.mul(solid.getModelMatrix()).mul(viewMatrix).mul(projMatrix);
 
-            //TODO ořezání prostě jsme clipspace takže nějaký shuterland atd...
+            //clipping - strict: edge is thrown away if any of its points is outside
+            //(points behind the camera are thrown away here too, so w > 0 for the division below)
+            if (!isInside(pA) || !isInside(pB))
+                continue;
 
             //dehomogenize -> divide by w
-            if (pA.getW() == 0.0 || pB.getW() == 0.0)
-                continue;
             Vec3D vA = pA.mul(1 / pA.getW()).ignoreW();
             Vec3D vB = pB.mul(1 / pB.getW()).ignoreW();
 
@@ -56,6 +58,15 @@ public class WireRenderer implements Renderer {
             lineRasterizer.rasterize((int) vA.getX(), (int) vA.getY(), (int) vB.getX(), (int) vB.getY());
             lineRasterizer.resetColor();
         }
+    }
+
+    //is point inside the view volume (clip space, before dividing by w)
+    //Mat4PerspRH maps the visible space to [-1,1] x [-1,1] x [0,1] -> z starts at 0, not -w
+    private boolean isInside(Point3D p) {
+        double w = p.getW();
+        return -w <= p.getX() && p.getX() <= w
+                && -w <= p.getY() && p.getY() <= w
+                && 0 <= p.getZ() && p.getZ() <= w;
     }
 
     public void render(List<? extends Solid> solids) {
