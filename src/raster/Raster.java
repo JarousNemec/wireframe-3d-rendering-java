@@ -7,4 +7,6 @@ public interface Raster {
     void clear();
     int getPixel(int x, int y);
     boolean contains(int x, int y);
+    //changes the size of the raster, the old content is thrown away
+    void resize(int width, int height);
 }

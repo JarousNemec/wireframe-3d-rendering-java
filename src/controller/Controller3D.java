@@ -13,13 +13,14 @@ import view.CanvasPanel;
 import view.Window;
 
 import javax.swing.Timer;
+import java.awt.event.ComponentAdapter;
+import java.awt.event.ComponentEvent;
 import java.awt.event.FocusAdapter;
 import java.awt.event.FocusEvent;
 import java.awt.event.KeyAdapter;
 import java.awt.event.KeyEvent;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
-import java.io.IOException;
 import java.util.HashSet;
 import java.util.Set;
 
@@ -28,7 +29,6 @@ public class Controller3D {
     private static final double TURN_SPEED = Math.toRadians(90);            //radians per second (QE)
     private static final double MOUSE_SENSITIVITY = Math.toRadians(0.3);    //radians per pixel
 
-    private final Window window;
     private final CanvasPanel canvasPanel;
 
     //Keeps everything about scene like solids or camera
@@ -38,12 +38,10 @@ public class Controller3D {
     private final WireRenderer renderer;
 
     //Projections, switched by P
-    private final Mat4 perspectiveMat;
-    private final Mat4 orthoMat;
+    private Mat4 perspectiveMat;
+    private Mat4 orthoMat;
     private boolean perspective = true;
 
-    //Loop - Timer runs in the Swing thread, so no synchronization with painting is needed
-    private final Timer loop = new Timer(16, e -> tick());     //~60 fps
     private long lastTime;
 
     //Input
@@ -51,35 +49,28 @@ public class Controller3D {
     private int lastMouseX, lastMouseY;
 
     public Controller3D(Window window) {
-        this.window = window;
-        this.canvasPanel = this.window.getPanel();
+        this.canvasPanel = window.getPanel();
         this.sceneModel = new SceneModel();
 
         initCamera();
-        initListeners();
         window.setOnImport(this::importObj);
         window.setOnLoadDemo(this::loadDemo);
         window.setOnClear(this::clearScene);
-
-        int width = canvasPanel.getRaster().getWidth();
-        int height = canvasPanel.getRaster().getHeight();
-
-        //perspective: field of view 90°, aspect = height / width
-        perspectiveMat = new Mat4PerspRH(Math.toRadians(90), (double) height / width, 0.1, 10000);
-        //ortho: visible box 6 units high, width by the window ratio, no shrinking with distance
-        double orthoHeight = 6;
-        orthoMat = new Mat4OrthoRH(orthoHeight * width / height, orthoHeight, 0.1, 10000);
 
         // Rasterizers
 //        LineRasterizer lineRasterizer = new LineRasterizerTrivial(canvasPanel.getRaster());
         LineRasterizer lineRasterizer = new LineRasterizerXiaolinWu(canvasPanel.getRaster());
         renderer = new WireRenderer(lineRasterizer);
-        renderer.setProjMatrix(perspectiveMat);
-        renderer.setWidth(width);
-        renderer.setHeight(height);
+        updateViewport(canvasPanel.getRaster().getWidth(), canvasPanel.getRaster().getHeight());
+        //listeners only after the renderer exists, they use it
+        initListeners();
 
         //start the loop at the end, when the renderer and the scene are ready
         lastTime = System.nanoTime();
+
+        //Loop - Timer runs in the Swing thread, so no synchronization with painting is needed
+        //~60 fps
+        Timer loop = new Timer(16, e -> tick());
         loop.start();
     }
 
@@ -118,7 +109,34 @@ public class Controller3D {
         sceneModel.addSolid(new TorusKnot(), new Mat4Transl(2.4, 3.5, 2));
     }
 
+    //everything that depends on the raster size: projections (aspect ratio) and the renderer viewport
+    private void updateViewport(int width, int height) {
+        //perspective: field of view 90°, aspect = height / width
+        perspectiveMat = new Mat4PerspRH(Math.toRadians(90), (double) height / width, 0.1, 10000);
+        //ortho: visible box 6 units high, width by the window ratio, no shrinking with distance
+        double orthoHeight = 6;
+        orthoMat = new Mat4OrthoRH(orthoHeight * width / height, orthoHeight, 0.1, 10000);
+
+        renderer.setProjMatrix(perspective ? perspectiveMat : orthoMat);
+        renderer.setWidth(width);
+        renderer.setHeight(height);
+    }
+
     private void initListeners() {
+        //window resized -> raster gets the new size of the panel and the projection is recomputed
+        canvasPanel.addComponentListener(new ComponentAdapter() {
+            @Override
+            public void componentResized(ComponentEvent e) {
+                int width = canvasPanel.getWidth();
+                int height = canvasPanel.getHeight();
+                //minimized window has size 0, BufferedImage can't be created with it
+                if (width <= 0 || height <= 0)
+                    return;
+                canvasPanel.getRaster().resize(width, height);
+                updateViewport(width, height);
+            }
+        });
+
         //mouse: look around while dragging
         MouseAdapter mouse = new MouseAdapter() {
             @Override
@@ -187,12 +205,10 @@ public class Controller3D {
         Logger.info("Importing " + path);
         try {
             GenericSolid loadedObj = WavefrontUtil.loadSolid(path);
-            if (loadedObj != null) {
-                sceneModel.addSolid(loadedObj);
-                Logger.info("Successfully imported " + path);
-            }
+            sceneModel.addSolid(loadedObj);
+            Logger.info("Successfully imported " + path);
         } catch (Exception e) {
-            Logger.error("Exception occurred while importing Wavefront model: " + e.getMessage());
+            Logger.error("Exception occurred while importing Wavefront model: " + e);
         }
     }
 

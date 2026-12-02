@@ -5,12 +5,18 @@ import java.awt.image.BufferedImage;
 import java.awt.image.DataBufferInt;
 
 public class RasterBufferedImage implements Raster {
-    private final BufferedImage image;
-    private final int[] pixels;
-    private final int width;
-    private final int height;
+    private BufferedImage image;
+    private int[] pixels;
+    private int width;
+    private int height;
 
     public RasterBufferedImage(int width, int height) {
+        resize(width, height);
+    }
+
+    //the object stays the same, so everyone who holds a reference to this raster (rasterizers) draws into the new image
+    @Override
+    public void resize(int width, int height) {
         image = new BufferedImage(width, height, BufferedImage.TYPE_INT_ARGB);
         pixels = ((DataBufferInt) image.getRaster().getDataBuffer()).getData();
         this.width = width;
