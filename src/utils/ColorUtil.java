@@ -4,6 +4,7 @@ import java.awt.*;
 
 public class ColorUtil {
     public static final int DEFAULT_LINE_COLOR = Color.WHITE.getRGB();
+    public static final int SELECTED_LINE_COLOR = Color.YELLOW.getRGB();
 
     //color as "#AARRGGBB", e.g. white -1 -> "#FFFFFFFF"
     public static String integerToHex(int color) {

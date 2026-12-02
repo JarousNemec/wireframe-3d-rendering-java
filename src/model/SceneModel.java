@@ -72,4 +72,9 @@ public class SceneModel {
     public void removeSolid(TransformableSolid solid) {
         solids.remove(solid);
     }
+
+    public void clearSelection() {
+        for (TransformableSolid solid : solids)
+            solid.setSelected(false);
+    }
 }

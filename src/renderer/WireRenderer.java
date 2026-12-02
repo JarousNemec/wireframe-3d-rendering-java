@@ -6,7 +6,9 @@ import transforms.Mat4;
 import transforms.Mat4Identity;
 import transforms.Point3D;
 import transforms.Vec3D;
+import utils.ColorUtil;
 
+import java.util.ArrayList;
 import java.util.List;
 
 public class WireRenderer implements Renderer {
@@ -31,6 +33,15 @@ public class WireRenderer implements Renderer {
     }
 
     public void render(Solid solid) {
+        lineRasterizer.setColor(solid.isSelected() ? ColorUtil.SELECTED_LINE_COLOR : solid.getColor());
+        for (ScreenEdge edge : projectEdges(solid))
+            lineRasterizer.rasterize(edge.x1(), edge.y1(), edge.x2(), edge.y2());
+        lineRasterizer.resetColor();
+    }
+
+    //the pipeline without rasterization: visible edges of the solid in window coordinates
+    //shared by the rendering and the selection, so both always work with the same picture
+    public List<ScreenEdge> projectEdges(Solid solid) {
         var vertices = solid.getVb();
 
         //model space -> world space -> view camera space -> clip space
@@ -46,8 +57,7 @@ public class WireRenderer implements Renderer {
         //get the order of connections between points
         var indexes = solid.getIb();
 
-        //set color before cycle because whole solid has one same solid color
-        lineRasterizer.setColor(solid.getColor());
+        List<ScreenEdge> edges = new ArrayList<>(indexes.size() / 2);
         for (int i = 0; i < indexes.size() - 1; i = i + 2) {
 
             var indexA = indexes.get(i);
@@ -70,10 +80,9 @@ public class WireRenderer implements Renderer {
             vA = transformToWindow(vA);
             vB = transformToWindow(vB);
 
-            //rasterize the edge
-            lineRasterizer.rasterize((int) vA.getX(), (int) vA.getY(), (int) vB.getX(), (int) vB.getY());
+            edges.add(new ScreenEdge((int) vA.getX(), (int) vA.getY(), (int) vB.getX(), (int) vB.getY()));
         }
-        lineRasterizer.resetColor();
+        return edges;
     }
 
     private Vec3D transformToWindow(Vec3D vec) {
@@ -95,7 +104,6 @@ public class WireRenderer implements Renderer {
         for (var target : solids)
             render(target);
     }
-
     public void setViewMatrix(Mat4 viewMatrix) {
         this.viewMatrix = viewMatrix;
     }

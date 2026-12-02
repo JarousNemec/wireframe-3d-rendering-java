@@ -2,10 +2,8 @@ package solid;
 
 import transforms.Mat4;
 import transforms.Mat4Identity;
-import transforms.Point2D;
 import transforms.Point3D;
 import utils.ColorUtil;
-
 import java.util.ArrayList;
 import java.util.Arrays;
 
@@ -14,6 +12,7 @@ public abstract class Solid {
     protected ArrayList<Integer> ib = new ArrayList<>();
     protected int color = ColorUtil.DEFAULT_LINE_COLOR;
     protected Mat4 modelMatrix = new Mat4Identity();
+    protected boolean selected = false;
 
     public ArrayList<Point3D> getVb() {
         return vb;
@@ -29,6 +28,14 @@ public abstract class Solid {
 
     public int getColor() {
         return this.color;
+    }
+
+    public boolean isSelected() {
+        return selected;
+    }
+
+    public void setSelected(boolean selected) {
+        this.selected = selected;
     }
 
     protected void addIndices(Integer... i) {

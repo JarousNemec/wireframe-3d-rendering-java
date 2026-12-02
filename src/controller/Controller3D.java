@@ -8,6 +8,7 @@ import renderer.WireRenderer;
 import solid.*;
 import transforms.*;
 import utils.Logger;
+import utils.SelectionUtil;
 import utils.WavefrontUtil;
 import view.CanvasPanel;
 import view.Window;
@@ -28,6 +29,17 @@ public class Controller3D {
     private static final double MOVE_SPEED = 2.0;                           //units per second
     private static final double TURN_SPEED = Math.toRadians(90);            //radians per second (QE)
     private static final double MOUSE_SENSITIVITY = Math.toRadians(0.3);    //radians per pixel
+    private static final int SELECTION_TOLERANCE = 5;                       //pixels from an edge that still count as a hit
+
+    private static final double FIELD_OF_VIEW = Math.toRadians(90);         //perspective, vertical angle
+    private static final double ORTHO_HEIGHT = 6;                           //ortho, height of the visible box in units
+    private static final double NEAR_PLANE = 0.1;                           //closest visible distance
+    private static final double FAR_PLANE = 10000;                          //farthest visible distance (render distance)
+
+    //camera at the start
+    private static final Vec3D CAMERA_START_POSITION = new Vec3D(0.2, -1.5, 1);
+    private static final double CAMERA_START_AZIMUTH = Math.toRadians(90);  //horizontal rotation
+    private static final double CAMERA_START_ZENITH = Math.toRadians(-25);  //vertical rotation
 
     private final CanvasPanel canvasPanel;
 
@@ -76,9 +88,9 @@ public class Controller3D {
 
     private void initCamera() {
         sceneModel.setCamera(new Camera()
-                .withPosition(new Vec3D(0.2, -1.5, 1))
-                .withAzimuth(Math.toRadians(90)) //horizontal rotation
-                .withZenith(Math.toRadians(-25)) //vertical rotation
+                .withPosition(CAMERA_START_POSITION)
+                .withAzimuth(CAMERA_START_AZIMUTH)
+                .withZenith(CAMERA_START_ZENITH)
                 .withFirstPerson(true));
     }
 
@@ -111,11 +123,10 @@ public class Controller3D {
 
     //everything that depends on the raster size: projections (aspect ratio) and the renderer viewport
     private void updateViewport(int width, int height) {
-        //perspective: field of view 90°, aspect = height / width
-        perspectiveMat = new Mat4PerspRH(Math.toRadians(90), (double) height / width, 0.1, 10000);
-        //ortho: visible box 6 units high, width by the window ratio, no shrinking with distance
-        double orthoHeight = 6;
-        orthoMat = new Mat4OrthoRH(orthoHeight * width / height, orthoHeight, 0.1, 10000);
+        //perspective: aspect = height / width
+        perspectiveMat = new Mat4PerspRH(FIELD_OF_VIEW, (double) height / width, NEAR_PLANE, FAR_PLANE);
+        //ortho: visible box ORTHO_HEIGHT units high, width by the window ratio, no shrinking with distance
+        orthoMat = new Mat4OrthoRH(ORTHO_HEIGHT * width / height, ORTHO_HEIGHT, NEAR_PLANE, FAR_PLANE);
 
         renderer.setProjMatrix(perspective ? perspectiveMat : orthoMat);
         renderer.setWidth(width);
@@ -137,8 +148,18 @@ public class Controller3D {
             }
         });
 
-        //mouse: look around while dragging
+        //mouse: look around while dragging, select a solid by clicking on its edge
         MouseAdapter mouse = new MouseAdapter() {
+            //Swing sends a click only when the mouse didn't move between press and release, so dragging doesn't select
+            @Override
+            public void mouseClicked(MouseEvent e) {
+                //only one solid is selected at a time, click into empty space just deselects
+                TransformableSolid hit = SelectionUtil.findSolidAt(sceneModel.getSolids(), renderer, e.getX(), e.getY(), SELECTION_TOLERANCE);
+                sceneModel.clearSelection();
+                if (hit != null)
+                    hit.setSelected(true);
+            }
+
             @Override
             public void mousePressed(MouseEvent e) {
                 lastMouseX = e.getX();
@@ -159,7 +180,7 @@ public class Controller3D {
                         .addZenith(-dy * MOUSE_SENSITIVITY));
             }
         };
-        canvasPanel.addMouseListener(mouse);            //mousePressed
+        canvasPanel.addMouseListener(mouse);            //mousePressed, mouseClicked
         canvasPanel.addMouseMotionListener(mouse);      //mouseDragged
 
         //keys: only remember what is held, the movement is done in update()
