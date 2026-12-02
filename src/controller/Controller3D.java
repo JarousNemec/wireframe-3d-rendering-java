@@ -189,7 +189,6 @@ public class Controller3D {
             GenericSolid loadedObj = WavefrontUtil.loadSolid(path);
             if (loadedObj != null) {
                 sceneModel.addSolid(loadedObj);
-                drawScene();
                 Logger.info("Successfully imported " + path);
             }
         } catch (Exception e) {
