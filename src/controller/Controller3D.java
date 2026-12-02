@@ -7,6 +7,8 @@ import rasterize.LineRasterizerXiaolinWu;
 import renderer.WireRenderer;
 import solid.*;
 import transforms.*;
+import utils.Logger;
+import utils.WavefrontUtil;
 import view.CanvasPanel;
 import view.Window;
 
@@ -17,6 +19,7 @@ import java.awt.event.KeyAdapter;
 import java.awt.event.KeyEvent;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
+import java.io.IOException;
 import java.util.HashSet;
 import java.util.Set;
 
@@ -53,17 +56,19 @@ public class Controller3D {
         this.sceneModel = new SceneModel();
 
         initCamera();
-        initSolids();
         initListeners();
+        window.setOnImport(this::importObj);
+        window.setOnLoadDemo(this::loadDemo);
+        window.setOnClear(this::clearScene);
 
         int width = canvasPanel.getRaster().getWidth();
         int height = canvasPanel.getRaster().getHeight();
 
         //perspective: field of view 90°, aspect = height / width
-        perspectiveMat = new Mat4PerspRH(Math.toRadians(90), (double) height / width, 0.1, 100);
+        perspectiveMat = new Mat4PerspRH(Math.toRadians(90), (double) height / width, 0.1, 10000);
         //ortho: visible box 6 units high, width by the window ratio, no shrinking with distance
         double orthoHeight = 6;
-        orthoMat = new Mat4OrthoRH(orthoHeight * width / height, orthoHeight, 0.1, 100);
+        orthoMat = new Mat4OrthoRH(orthoHeight * width / height, orthoHeight, 0.1, 10000);
 
         // Rasterizers
 //        LineRasterizer lineRasterizer = new LineRasterizerTrivial(canvasPanel.getRaster());
@@ -86,7 +91,16 @@ public class Controller3D {
                 .withFirstPerson(true));
     }
 
-    private void initSolids() {
+    //callback from the Clear button in the window toolbar, removes only the solids, the camera and the axes stay
+    private void clearScene() {
+        sceneModel.removeAllSolids();
+    }
+
+    //callback from the Load Demo button in the window toolbar, the scene starts empty
+    //clears the scene first, so pressing it again doesn't stack a second copy on top of the first one
+    private void loadDemo() {
+        sceneModel.removeAllSolids();
+
         //arrow
         sceneModel.addSolid(new Arrow());
 
@@ -166,6 +180,21 @@ public class Controller3D {
                 pressedKeys.clear();
             }
         });
+    }
+
+    //callback from the Import button in the window toolbar
+    private void importObj(String path) {
+        Logger.info("Importing " + path);
+        try {
+            GenericSolid loadedObj = WavefrontUtil.loadSolid(path);
+            if (loadedObj != null) {
+                sceneModel.addSolid(loadedObj);
+                drawScene();
+                Logger.info("Successfully imported " + path);
+            }
+        } catch (Exception e) {
+            Logger.error("Exception occurred while importing Wavefront model: " + e.getMessage());
+        }
     }
 
     //one frame of the loop

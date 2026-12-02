@@ -1,11 +1,20 @@
 package view;
 
 import javax.swing.*;
+import javax.swing.filechooser.FileNameExtensionFilter;
 import java.awt.*;
+import java.io.File;
+import java.util.function.Consumer;
 
 public class Window extends JFrame {
 
     private CanvasPanel canvasPanel;
+    //called with the absolute path of the chosen .obj file, set by the controller
+    private Consumer<String> onImport;
+    //called when the Load Demo button is pressed, set by the controller
+    private Runnable onLoadDemo;
+    //called when the Clear button is pressed, set by the controller
+    private Runnable onClear;
     private static final int PANEL_WIDTH = 800;
     private static final int PANEL_HEIGHT = 600;
     private static final String TITLE = "Wireframe 3D Rendering";
@@ -24,7 +33,8 @@ public class Window extends JFrame {
         canvasPanel = new CanvasPanel(PANEL_WIDTH, PANEL_HEIGHT);
 
         //add components to the window container
-        add(canvasPanel);
+        add(createToolBar(), BorderLayout.NORTH);
+        add(canvasPanel, BorderLayout.CENTER);
 
         //set ideal window size
         pack();
@@ -32,6 +42,68 @@ public class Window extends JFrame {
         //set focus on the drawing panel
         canvasPanel.setFocusable(true);
         canvasPanel.grabFocus();
+    }
+
+    private JToolBar createToolBar() {
+        JToolBar toolBar = new JToolBar();
+        toolBar.setFloatable(false);
+        toolBar.setFocusable(false);
+
+        JButton importButton = new JButton("Import");
+        //the button must not take the focus, otherwise the keys stop reaching the canvas
+        importButton.setFocusable(false);
+        importButton.addActionListener(e -> showImportDialog());
+        toolBar.add(importButton);
+
+        JButton loadDemoButton = new JButton("Load Demo");
+        loadDemoButton.setFocusable(false);
+        loadDemoButton.addActionListener(e -> {
+            if (onLoadDemo != null)
+                onLoadDemo.run();
+        });
+        toolBar.add(loadDemoButton);
+
+        JButton clearButton = new JButton("Clear");
+        clearButton.setFocusable(false);
+        clearButton.addActionListener(e -> {
+            if (onClear != null)
+                onClear.run();
+        });
+        toolBar.add(clearButton);
+
+        return toolBar;
+    }
+
+    private void showImportDialog() {
+        JFileChooser chooser = new JFileChooser();
+        chooser.setDialogTitle("Import");
+        chooser.setFileFilter(new FileNameExtensionFilter("Wavefront OBJ (*.obj)", "obj"));
+        chooser.setAcceptAllFileFilterUsed(false);
+
+        if (chooser.showOpenDialog(this) == JFileChooser.APPROVE_OPTION) {
+            File file = chooser.getSelectedFile();
+            //the filter only hides other files, a name typed by hand can still have a different extension
+            if (!file.getName().toLowerCase().endsWith(".obj")) {
+                JOptionPane.showMessageDialog(this, "Only .obj files can be imported.", "Import", JOptionPane.WARNING_MESSAGE);
+            } else if (onImport != null) {
+                onImport.accept(file.getAbsolutePath());
+            }
+        }
+
+        //give the keys back to the canvas after the dialog closes
+        canvasPanel.requestFocusInWindow();
+    }
+
+    public void setOnImport(Consumer<String> onImport) {
+        this.onImport = onImport;
+    }
+
+    public void setOnLoadDemo(Runnable onLoadDemo) {
+        this.onLoadDemo = onLoadDemo;
+    }
+
+    public void setOnClear(Runnable onClear) {
+        this.onClear = onClear;
     }
 
     public CanvasPanel getPanel() {

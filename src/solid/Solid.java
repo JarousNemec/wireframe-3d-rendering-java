@@ -15,28 +15,40 @@ public abstract class Solid {
     protected int color = ColorUtil.DEFAULT_LINE_COLOR;
     protected Mat4 modelMatrix = new Mat4Identity();
 
-    public ArrayList<Point3D> getVb(){
+    public ArrayList<Point3D> getVb() {
         return vb;
     }
 
-    public ArrayList<Integer> getIb(){
+    public ArrayList<Integer> getIb() {
         return ib;
     }
 
-    public void setColor(int color){
+    public void setColor(int color) {
         this.color = color;
     }
 
-    public int getColor(){
+    public int getColor() {
         return this.color;
     }
 
-    protected void addIndices(Integer... i){
+    protected void addIndices(Integer... i) {
         ib.addAll(Arrays.asList(i));
     }
 
+    protected void addIndices(ArrayList<Integer> i) {
+        ib.addAll(i);
+    }
+
+    protected void addVertices(Point3D... v) {
+        vb.addAll(Arrays.asList(v));
+    }
+
+    protected void addVertices(ArrayList<Point3D> v) {
+        vb.addAll(v);
+    }
+
     //only reading here (renderer needs it), the setter is in TransformableSolid
-    public Mat4 getModelMatrix(){
+    public Mat4 getModelMatrix() {
         return modelMatrix;
     }
 }
