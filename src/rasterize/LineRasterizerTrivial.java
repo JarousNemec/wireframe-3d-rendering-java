@@ -1,6 +1,7 @@
 package rasterize;
 
 import raster.Raster;
+import transforms.Point2i;
 
 //Implementation of line rasterizer that uses the Trivial (Naive) algorithm
 public class LineRasterizerTrivial extends LineRasterizer {

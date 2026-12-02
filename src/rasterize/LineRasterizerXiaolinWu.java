@@ -1,6 +1,7 @@
 package rasterize;
 
 import raster.Raster;
+import transforms.Point2i;
 
 public class LineRasterizerXiaolinWu extends LineRasterizer {
     public LineRasterizerXiaolinWu(Raster raster) {
