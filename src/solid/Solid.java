@@ -38,6 +38,10 @@ public abstract class Solid {
         this.selected = selected;
     }
 
+    public void toggleSelected() {
+        this.selected = !this.selected;
+    }
+
     protected void addIndices(Integer... i) {
         ib.addAll(Arrays.asList(i));
     }

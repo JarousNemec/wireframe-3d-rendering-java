@@ -1,5 +1,7 @@
 package view;
 
+import transforms.TransformationMode;
+
 import javax.swing.*;
 import javax.swing.filechooser.FileNameExtensionFilter;
 import java.awt.*;
@@ -15,6 +17,8 @@ public class Window extends JFrame {
     private Runnable onLoadDemo;
     //called when the Clear button is pressed, set by the controller
     private Runnable onClear;
+    //called with the mode chosen in the combobox, set by the controller
+    private Consumer<TransformationMode> onTransformationModeChanged;
     private static final int PANEL_WIDTH = 800;
     private static final int PANEL_HEIGHT = 600;
     private static final String TITLE = "Wireframe 3D Rendering";
@@ -71,6 +75,18 @@ public class Window extends JFrame {
         });
         toolBar.add(clearButton);
 
+        toolBar.addSeparator();
+
+        JComboBox<TransformationMode> transformationModeBox = new JComboBox<>(TransformationMode.values());
+        transformationModeBox.setFocusable(false);
+        //toolbar would stretch the combobox over the whole remaining width
+        transformationModeBox.setMaximumSize(transformationModeBox.getPreferredSize());
+        transformationModeBox.addActionListener(e -> {
+            if (onTransformationModeChanged != null)
+                onTransformationModeChanged.accept((TransformationMode) transformationModeBox.getSelectedItem());
+        });
+        toolBar.add(transformationModeBox);
+
         return toolBar;
     }
 
@@ -104,6 +120,10 @@ public class Window extends JFrame {
 
     public void setOnClear(Runnable onClear) {
         this.onClear = onClear;
+    }
+
+    public void setOnTransformationModeChanged(Consumer<TransformationMode> onTransformationModeChanged) {
+        this.onTransformationModeChanged = onTransformationModeChanged;
     }
 
     public CanvasPanel getPanel() {

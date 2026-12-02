@@ -54,6 +54,9 @@ public class Controller3D {
     private Mat4 orthoMat;
     private boolean perspective = true;
 
+    //chosen in the toolbar combobox, starts with the first item of the combobox
+    private TransformationMode transformationMode = TransformationMode.TRANSLATE;
+
     private long lastTime;
 
     //Input
@@ -68,6 +71,7 @@ public class Controller3D {
         window.setOnImport(this::importObj);
         window.setOnLoadDemo(this::loadDemo);
         window.setOnClear(this::clearScene);
+        window.setOnTransformationModeChanged(mode -> transformationMode = mode);
 
         // Rasterizers
 //        LineRasterizer lineRasterizer = new LineRasterizerTrivial(canvasPanel.getRaster());
@@ -155,9 +159,13 @@ public class Controller3D {
             public void mouseClicked(MouseEvent e) {
                 //only one solid is selected at a time, click into empty space just deselects
                 TransformableSolid hit = SelectionUtil.findSolidAt(sceneModel.getSolids(), renderer, e.getX(), e.getY(), SELECTION_TOLERANCE);
-                sceneModel.clearSelection();
-                if (hit != null)
-                    hit.setSelected(true);
+
+                //allow multiselect by holding CTRL
+                if (!pressedKeys.contains(KeyEvent.VK_CONTROL))
+                    sceneModel.clearSelection();
+                if (hit != null) {
+                    hit.toggleSelected();
+                }
             }
 
             @Override
@@ -204,6 +212,12 @@ public class Controller3D {
                         }
                     }
                 }
+                if (e.getKeyCode() == KeyEvent.VK_A && pressedKeys.contains(KeyEvent.VK_CONTROL)) {
+                    sceneModel.setAllSelected();
+                }
+
+                //once per press, holding the key repeats it by the system key repeat
+                transformSelected(e.getKeyCode(), e.isControlDown());
             }
 
             @Override
@@ -219,6 +233,45 @@ public class Controller3D {
                 pressedKeys.clear();
             }
         });
+    }
+
+    //numpad (NumLock on): 4/6 = X, 2/8 = Y, 1/9 = Z (diagonal), minus/plus direction
+    //SCALE is uniform, so there only 8 grows and 2 shrinks
+    //ROTATE with CTRL turns around the solid's own axes, without CTRL around the world axes
+    private void transformSelected(int keyCode, boolean ctrlPressed) {
+        for (TransformableSolid solid : sceneModel.getSolids()) {
+            if (!solid.isSelected())
+                continue;
+
+            switch (transformationMode) {
+                case TRANSLATE -> {
+                    switch (keyCode) {
+                        case KeyEvent.VK_NUMPAD6 -> solid.translateX();
+                        case KeyEvent.VK_NUMPAD4 -> solid.translateX(-TransformableSolid.DEFAULT_TRANSLATE_STEP);
+                        case KeyEvent.VK_NUMPAD8 -> solid.translateY();
+                        case KeyEvent.VK_NUMPAD2 -> solid.translateY(-TransformableSolid.DEFAULT_TRANSLATE_STEP);
+                        case KeyEvent.VK_NUMPAD9 -> solid.translateZ();
+                        case KeyEvent.VK_NUMPAD1 -> solid.translateZ(-TransformableSolid.DEFAULT_TRANSLATE_STEP);
+                    }
+                }
+                case ROTATE -> {
+                    switch (keyCode) {
+                        case KeyEvent.VK_NUMPAD6 -> solid.rotateX(ctrlPressed);
+                        case KeyEvent.VK_NUMPAD4 -> solid.rotateX(-TransformableSolid.DEFAULT_ROTATE_STEP, ctrlPressed);
+                        case KeyEvent.VK_NUMPAD8 -> solid.rotateY(ctrlPressed);
+                        case KeyEvent.VK_NUMPAD2 -> solid.rotateY(-TransformableSolid.DEFAULT_ROTATE_STEP, ctrlPressed);
+                        case KeyEvent.VK_NUMPAD9 -> solid.rotateZ(ctrlPressed);
+                        case KeyEvent.VK_NUMPAD1 -> solid.rotateZ(-TransformableSolid.DEFAULT_ROTATE_STEP, ctrlPressed);
+                    }
+                }
+                case SCALE -> {
+                    switch (keyCode) {
+                        case KeyEvent.VK_NUMPAD8, KeyEvent.VK_NUMPAD9, KeyEvent.VK_NUMPAD6 -> solid.scale();
+                        case KeyEvent.VK_NUMPAD2, KeyEvent.VK_NUMPAD4, KeyEvent.VK_NUMPAD1 -> solid.scale(1 / TransformableSolid.DEFAULT_SCALE_STEP);
+                    }
+                }
+            }
+        }
     }
 
     //callback from the Import button in the window toolbar
@@ -255,8 +308,8 @@ public class Controller3D {
         if (pressedKeys.contains(KeyEvent.VK_S)) camera = camera.backward(move);
         if (pressedKeys.contains(KeyEvent.VK_A)) camera = camera.left(move);
         if (pressedKeys.contains(KeyEvent.VK_D)) camera = camera.right(move);
-        if (pressedKeys.contains(KeyEvent.VK_SHIFT)) camera = camera.up(move);
-        if (pressedKeys.contains(KeyEvent.VK_CONTROL)) camera = camera.down(move);
+        if (pressedKeys.contains(KeyEvent.VK_SPACE)) camera = camera.up(move);
+        if (pressedKeys.contains(KeyEvent.VK_SHIFT)) camera = camera.down(move);
         if (pressedKeys.contains(KeyEvent.VK_Q)) camera = camera.addAzimuth(turn);   //turn left
         if (pressedKeys.contains(KeyEvent.VK_E)) camera = camera.addAzimuth(-turn);  //turn right
 

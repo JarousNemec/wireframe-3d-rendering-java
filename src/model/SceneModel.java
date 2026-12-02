@@ -77,4 +77,9 @@ public class SceneModel {
         for (TransformableSolid solid : solids)
             solid.setSelected(false);
     }
+
+    public void setAllSelected(){
+        for (TransformableSolid solid : solids)
+            solid.setSelected(true);
+    }
 }
