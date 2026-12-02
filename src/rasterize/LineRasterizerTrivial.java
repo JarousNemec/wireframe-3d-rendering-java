@@ -9,16 +9,22 @@ public class LineRasterizerTrivial extends LineRasterizer {
         super(raster);
     }
 
+    public LineRasterizerTrivial(Raster raster, int defaultColor) {
+        super(raster, defaultColor);
+    }
+
     @Override
     public void rasterize(int x1, int y1, int x2, int y2) {
+        Point2i p1 = new Point2i(x1, y1);
+        Point2i p2 = new Point2i(x2, y2);
 
         //Distances between points = lengths of triangle arms
-        float dx = x2 - x1;
-        float dy = y2 - y1;
+        float dx = p2.x - p1.x;
+        float dy = p2.y - p1.y;
 
         //Check for dividing by zero
         if (dx == 0 && dy == 0) {
-            raster.setPixel(x1, y1, color);
+            raster.setPixel(p1.x, p1.y, color);
             return;
         }
 
@@ -26,42 +32,32 @@ public class LineRasterizerTrivial extends LineRasterizer {
         if (Math.abs(dx) >= Math.abs(dy)) {
 
             //Swap points if one is bigger than the other
-            if (x1 > x2) {
-                int temp = x1;
-                x1 = x2;
-                x2 = temp;
-                temp = y1;
-                y1 = y2;
-                y2 = temp;
+            if (p1.x > p2.x) {
+                Point2i.swap(p1, p2);
             }
 
             //Calculate the slopes for the slope-intercept form of the equation of a line segment
             float k = dy / dx;
-            float q = y1 - k * x1; //y = kx + q -> q = y - kx
+            float q = p1.y - k * p1.x; //y = kx + q -> q = y - kx
 
             //Iterate through every point and draw it
-            for (int x = x1; x <= x2; x++) {
+            for (int x = p1.x; x <= p2.x; x++) {
                 int y = Math.round(k * x + q);
                 raster.setPixel(x, y, color);
             }
 
         } else {
             //Swap points if one is bigger than the other
-            if (y1 > y2) {
-                int temp = x1;
-                x1 = x2;
-                x2 = temp;
-                temp = y1;
-                y1 = y2;
-                y2 = temp;
+            if (p1.y > p2.y) {
+                Point2i.swap(p1, p2);
             }
 
             //Calculate the slopes for the slope-intercept form of the equation of a line segment
             float k = dx / dy;
-            float q = x1 - k * y1;
+            float q = p1.x - k * p1.y;
 
             //Iterate through every point and draw it
-            for (int y = y1; y <= y2; y++) {
+            for (int y = p1.y; y <= p2.y; y++) {
                 int x = Math.round(k * y + q);
                 raster.setPixel(x, y, color);
             }

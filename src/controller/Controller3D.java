@@ -3,6 +3,7 @@ package controller;
 import model.SceneModel;
 import rasterize.LineRasterizer;
 import rasterize.LineRasterizerTrivial;
+import rasterize.LineRasterizerXiaolinWu;
 import renderer.WireRenderer;
 import solid.*;
 import transforms.*;
@@ -65,7 +66,8 @@ public class Controller3D {
         orthoMat = new Mat4OrthoRH(orthoHeight * width / height, orthoHeight, 0.1, 100);
 
         // Rasterizers
-        LineRasterizer lineRasterizer = new LineRasterizerTrivial(canvasPanel.getRaster());
+//        LineRasterizer lineRasterizer = new LineRasterizerTrivial(canvasPanel.getRaster());
+        LineRasterizer lineRasterizer = new LineRasterizerXiaolinWu(canvasPanel.getRaster());
         renderer = new WireRenderer(lineRasterizer);
         renderer.setProjMatrix(perspectiveMat);
         renderer.setWidth(width);
@@ -78,13 +80,13 @@ public class Controller3D {
 
     private void initCamera() {
         sceneModel.setCamera(new Camera()
-                .withPosition(new Vec3D(0.2, -1.5,1))
+                .withPosition(new Vec3D(0.2, -1.5, 1))
                 .withAzimuth(Math.toRadians(90)) //horizontal rotation
                 .withZenith(Math.toRadians(-25)) //vertical rotation
                 .withFirstPerson(true));
     }
 
-    private void initSolids(){
+    private void initSolids() {
         //arrow
         sceneModel.addSolid(new Arrow());
 
@@ -139,6 +141,16 @@ public class Controller3D {
                     perspective = !perspective;
                     renderer.setProjMatrix(perspective ? perspectiveMat : orthoMat);
                 }
+                if (e.getKeyCode() == KeyEvent.VK_R) {
+                    LineRasterizer currentRasterizer = renderer.getLineRasterizer();
+                    if (currentRasterizer != null) {
+                        if (currentRasterizer instanceof LineRasterizerXiaolinWu) {
+                            renderer.setLineRasterizer(new LineRasterizerTrivial(canvasPanel.getRaster(), currentRasterizer.getDefaultColor()));
+                        } else if (currentRasterizer instanceof LineRasterizerTrivial) {
+                            renderer.setLineRasterizer(new LineRasterizerXiaolinWu(canvasPanel.getRaster(), currentRasterizer.getDefaultColor()));
+                        }
+                    }
+                }
             }
 
             @Override
@@ -174,14 +186,14 @@ public class Controller3D {
         double turn = TURN_SPEED * dt;
 
         //if, not switch -> more keys at once work (W + A = diagonally)
-        if (pressedKeys.contains(KeyEvent.VK_W))       camera = camera.forward(move);
-        if (pressedKeys.contains(KeyEvent.VK_S))       camera = camera.backward(move);
-        if (pressedKeys.contains(KeyEvent.VK_A))       camera = camera.left(move);
-        if (pressedKeys.contains(KeyEvent.VK_D))       camera = camera.right(move);
-        if (pressedKeys.contains(KeyEvent.VK_SHIFT))   camera = camera.up(move);
+        if (pressedKeys.contains(KeyEvent.VK_W)) camera = camera.forward(move);
+        if (pressedKeys.contains(KeyEvent.VK_S)) camera = camera.backward(move);
+        if (pressedKeys.contains(KeyEvent.VK_A)) camera = camera.left(move);
+        if (pressedKeys.contains(KeyEvent.VK_D)) camera = camera.right(move);
+        if (pressedKeys.contains(KeyEvent.VK_SHIFT)) camera = camera.up(move);
         if (pressedKeys.contains(KeyEvent.VK_CONTROL)) camera = camera.down(move);
-        if (pressedKeys.contains(KeyEvent.VK_Q))       camera = camera.addAzimuth(turn);   //turn left
-        if (pressedKeys.contains(KeyEvent.VK_E))       camera = camera.addAzimuth(-turn);  //turn right
+        if (pressedKeys.contains(KeyEvent.VK_Q)) camera = camera.addAzimuth(turn);   //turn left
+        if (pressedKeys.contains(KeyEvent.VK_E)) camera = camera.addAzimuth(-turn);  //turn right
 
         sceneModel.setCamera(camera);
     }

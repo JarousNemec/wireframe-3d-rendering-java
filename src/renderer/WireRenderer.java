@@ -11,7 +11,7 @@ import java.util.List;
 
 public class WireRenderer implements Renderer {
 
-    private final LineRasterizer lineRasterizer;
+    private LineRasterizer lineRasterizer;
     private Mat4 viewMatrix = new Mat4Identity();
     private Mat4 projMatrix = new Mat4Identity();
 
@@ -20,6 +20,14 @@ public class WireRenderer implements Renderer {
 
     public WireRenderer(LineRasterizer lineRasterizer) {
         this.lineRasterizer = lineRasterizer;
+    }
+
+    public void setLineRasterizer(LineRasterizer lineRasterizer) {
+        this.lineRasterizer = lineRasterizer;
+    }
+
+    public LineRasterizer getLineRasterizer() {
+        return lineRasterizer;
     }
 
     public void render(Solid solid) {
