@@ -85,11 +85,15 @@ public class WireRenderer implements Renderer {
         return edges;
     }
 
+    // Transformation from NDC [-1, 1] to Window coordinates [0, width-1] x [0, height-1]
+    // Formula: x = (width - 1) * (x + 1) / 2; y = (height - 1) * (1 - y) / 2;
     private Vec3D transformToWindow(Vec3D vec) {
-        return vec.mul(new Vec3D(1, -1, 1))
-                .add(new Vec3D(1, 1, 0))
-                .mul(new Vec3D(((double) this.width - 1) / 2, ((double) this.height - 1) / 2, 1));
+        return vec
+                .mul(new Vec3D(1, -1, 1)) // Invert Y axis (NDC Y goes up, screen Y goes down)
+                .add(new Vec3D(1, 1, 0))  // Shift origin [0,0] from center to top-left: range [-1, 1] -> [0, 2]
+                .mul(new Vec3D(((double) this.width - 1) / 2, ((double) this.height - 1) / 2, 1)); // Scale [0, 2] range to actual window pixel dimensions
     }
+
 
     //is point inside the view volume (clip space, before dividing by w)
     //Mat4PerspRH maps the visible space to [-1,1] x [-1,1] x [0,1] -> z starts at 0, not -w
@@ -104,6 +108,7 @@ public class WireRenderer implements Renderer {
         for (var target : solids)
             render(target);
     }
+
     public void setViewMatrix(Mat4 viewMatrix) {
         this.viewMatrix = viewMatrix;
     }

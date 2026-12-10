@@ -83,7 +83,10 @@ public class Controller3D {
 
         //start the loop at the end, when the renderer and the scene are ready
         lastTime = System.nanoTime();
-
+        sceneModel.addSolid(new Arrow());
+        //curve
+//        sceneModel.addSolid(new Curve());
+//        sceneModel.addSolid(new CurveBezier());
         //Loop - Timer runs in the Swing thread, so no synchronization with painting is needed
         //~60 fps
         Timer loop = new Timer(16, e -> tick());
@@ -109,7 +112,7 @@ public class Controller3D {
         sceneModel.removeAllSolids();
 
         //arrow
-        sceneModel.addSolid(new Arrow());
+//        sceneModel.addSolid(new Arrow());
 
         //two rows behind the world center, every solid is about 1 unit big, so they have 1.2 unit of space between them
         //the back row is a bit higher, otherwise the front row would cover it
@@ -123,6 +126,9 @@ public class Controller3D {
         sceneModel.addSolid(new Torus(), new Mat4Transl(0, 3.5, 2));
         sceneModel.addSolid(new Sphere(), new Mat4Transl(1.2, 3.5, 2));
         sceneModel.addSolid(new TorusKnot(), new Mat4Transl(2.4, 3.5, 2));
+
+        //curve
+//        sceneModel.addSolid(new Curve(), new Mat4Transl(0, 0, 0));
     }
 
     //everything that depends on the raster size: projections (aspect ratio) and the renderer viewport
