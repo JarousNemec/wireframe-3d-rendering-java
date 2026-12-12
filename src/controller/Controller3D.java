@@ -8,6 +8,7 @@ import rasterize.LineRasterizerXiaolinWu;
 import renderer.WireRenderer;
 import solid.*;
 import transforms.*;
+import utils.ColorUtil;
 import utils.Logger;
 import utils.SelectionUtil;
 import utils.WavefrontUtil;
@@ -79,15 +80,17 @@ public class Controller3D {
         window.setOnImport(this::importObj);
         window.setOnLoadDemo(this::loadDemo);
         window.setOnClear(this::clearScene);
-        window.setOnTransformationModeChanged(mode -> transformationMode = mode);
+        window.setOnTransformationModeChanged(mode -> {
+            transformationMode = mode;
+            Logger.info("Transformation mode: " + mode);
+        });
         window.setOnColorChanged(this::setColorOfSelected);
         window.setTransformationSteps(translateStep, Math.toDegrees(rotateStep), scaleStep);
         window.setOnTranslateStepChanged(step -> translateStep = step);
         window.setOnRotateStepChanged(degrees -> rotateStep = Math.toRadians(degrees));
         window.setOnScaleStepChanged(step -> scaleStep = step);
 
-        // Rasterizers
-//        LineRasterizer lineRasterizer = new LineRasterizerTrivial(canvasPanel.getRaster());
+        //Xiaolin Wu at the start, R switches to the trivial one and back
         LineRasterizer lineRasterizer = new LineRasterizerXiaolinWu(canvasPanel.getRaster());
         renderer = new WireRenderer(lineRasterizer);
         updateViewport(canvasPanel.getRaster().getWidth(), canvasPanel.getRaster().getHeight());
@@ -96,7 +99,6 @@ public class Controller3D {
 
         //start the loop at the end, when the renderer and the scene are ready
         lastTime = System.nanoTime();
-        sceneModel.addSolid(new Arrow());
         //Loop - Timer runs in the Swing thread, so no synchronization with painting is needed
         //~60 fps
         Timer loop = new Timer(16, e -> tick());
@@ -115,11 +117,13 @@ public class Controller3D {
     //callback from the Clear button in the window toolbar, removes only the solids, the camera and the axes stay
     private void clearScene() {
         sceneModel.removeAllSolids();
+        Logger.info("Scene cleared");
     }
 
     //callback from the Load Demo button in the window toolbar, the scene starts empty
     private void loadDemo() {
         DemoScene.load(sceneModel);
+        Logger.info("Demo scene loaded (" + sceneModel.getSolidsCount() + " solids)");
     }
 
     //everything that depends on the raster size: projections (aspect ratio) and the renderer viewport
@@ -154,17 +158,25 @@ public class Controller3D {
             //Swing sends a click only when the mouse didn't move between press and release, so dragging doesn't select
             @Override
             public void mouseClicked(MouseEvent e) {
-                //only one solid is selected at a time, click into empty space just deselects
+                //click selects the solid under the mouse, click into empty space deselects everything
                 TransformableSolid hit = SelectionUtil.findSolidAt(sceneModel.getSolids(), renderer, e.getX(), e.getY(), SELECTION_TOLERANCE);
 
                 //allow multiselect by holding CTRL
-                if (!pressedKeys.contains(KeyEvent.VK_CONTROL))
+                boolean multiselect = pressedKeys.contains(KeyEvent.VK_CONTROL);
+                if (!multiselect)
                     sceneModel.clearSelection();
                 if (hit != null) {
                     hit.toggleSelected();
-                    //the color button shows the color of the solid that was just selected
-                    if (hit.isSelected())
+                    String name = hit.getClass().getSimpleName();
+                    if (hit.isSelected()) {
+                        //the color button shows the color of the solid that was just selected
                         window.setColor(hit.getColor());
+                        Logger.info("Selected: " + name);
+                    } else {
+                        Logger.info("Deselected: " + name);
+                    }
+                } else if (!multiselect) {
+                    Logger.info("Selection cleared");
                 }
             }
 
@@ -191,30 +203,11 @@ public class Controller3D {
         canvasPanel.addMouseListener(mouse);            //mousePressed, mouseClicked
         canvasPanel.addMouseMotionListener(mouse);      //mouseDragged
 
-        //keys: only remember what is held, the movement is done in update()
+        //keys: only remember what is held, the camera moves in updateCamera()
         canvasPanel.addKeyListener(new KeyAdapter() {
             @Override
             public void keyPressed(KeyEvent e) {
                 pressedKeys.add(e.getKeyCode());
-
-                //switch the projection once per press, not every frame while P is held
-                if (e.getKeyCode() == KeyEvent.VK_P) {
-                    perspective = !perspective;
-                    renderer.setProjMatrix(perspective ? perspectiveMat : orthoMat);
-                }
-                if (e.getKeyCode() == KeyEvent.VK_R) {
-                    LineRasterizer currentRasterizer = renderer.getLineRasterizer();
-                    if (currentRasterizer != null) {
-                        if (currentRasterizer instanceof LineRasterizerXiaolinWu) {
-                            renderer.setLineRasterizer(new LineRasterizerTrivial(canvasPanel.getRaster(), currentRasterizer.getDefaultColor()));
-                        } else if (currentRasterizer instanceof LineRasterizerTrivial) {
-                            renderer.setLineRasterizer(new LineRasterizerXiaolinWu(canvasPanel.getRaster(), currentRasterizer.getDefaultColor()));
-                        }
-                    }
-                }
-                if (e.getKeyCode() == KeyEvent.VK_A && pressedKeys.contains(KeyEvent.VK_CONTROL)) {
-                    sceneModel.setAllSelected();
-                }
 
                 //once per press, holding the key repeats it by the system key repeat
                 transformSelected(e.getKeyCode(), e.isControlDown());
@@ -223,6 +216,14 @@ public class Controller3D {
             @Override
             public void keyReleased(KeyEvent e) {
                 pressedKeys.remove(e.getKeyCode());
+
+                //one-time actions run on release, the system key repeat sends keyPressed again and again while the key is held
+                if (e.getKeyCode() == KeyEvent.VK_P)
+                    toggleProjection();
+                if (e.getKeyCode() == KeyEvent.VK_R)
+                    toggleLineRasterizer();
+                if (e.getKeyCode() == KeyEvent.VK_A && pressedKeys.contains(KeyEvent.VK_CONTROL))
+                    selectAll();
             }
         });
 
@@ -236,7 +237,7 @@ public class Controller3D {
     }
 
     //numpad (NumLock on): 4/6 = X, 2/8 = Y, 1/9 = Z (diagonal), minus/plus direction
-    //SCALE is uniform, so there only 8 grows and 2 shrinks
+    //SCALE is uniform, so 8/9/6 grow and 2/4/1 shrink
     //ROTATE with CTRL turns around the solid's own axes, without CTRL around the world axes
     private void transformSelected(int keyCode, boolean ctrlPressed) {
         for (TransformableSolid solid : sceneModel.getSolids()) {
@@ -274,12 +275,38 @@ public class Controller3D {
         }
     }
 
+    private void selectAll() {
+        sceneModel.setAllSelected();
+        Logger.info("All " + sceneModel.getSolidsCount() + " solids selected");
+    }
+
+    private void toggleProjection() {
+        perspective = !perspective;
+        renderer.setProjMatrix(perspective ? perspectiveMat : orthoMat);
+        Logger.info("Projection: " + (perspective ? "perspective" : "orthographic"));
+    }
+
+    private void toggleLineRasterizer() {
+        LineRasterizer currentRasterizer = renderer.getLineRasterizer();
+        if (currentRasterizer instanceof LineRasterizerXiaolinWu) {
+            renderer.setLineRasterizer(new LineRasterizerTrivial(canvasPanel.getRaster(), currentRasterizer.getDefaultColor()));
+            Logger.info("Line rasterizer: Trivial");
+        } else if (currentRasterizer instanceof LineRasterizerTrivial) {
+            renderer.setLineRasterizer(new LineRasterizerXiaolinWu(canvasPanel.getRaster(), currentRasterizer.getDefaultColor()));
+            Logger.info("Line rasterizer: Xiaolin Wu");
+        }
+    }
+
     //callback from the color button in the window toolbar, all selected solids get the picked color
     private void setColorOfSelected(int color) {
+        int count = 0;
         for (TransformableSolid solid : sceneModel.getSolids()) {
-            if (solid.isSelected())
+            if (solid.isSelected()) {
                 solid.setColor(color);
+                count++;
+            }
         }
+        Logger.info("Color " + ColorUtil.integerToHex(color) + " set to " + count + " solids");
     }
 
     //callback from the Import button in the window toolbar
@@ -288,7 +315,7 @@ public class Controller3D {
         try {
             GenericSolid loadedObj = WavefrontUtil.loadSolid(path);
             sceneModel.addSolid(loadedObj);
-            Logger.info("Successfully imported " + path);
+            Logger.info("Successfully imported " + path + " (" + loadedObj.getVb().size() + " vertices, " + loadedObj.getIb().size() / 2 + " edges)");
         } catch (Exception e) {
             Logger.error("Exception occurred while importing Wavefront model: " + e);
         }

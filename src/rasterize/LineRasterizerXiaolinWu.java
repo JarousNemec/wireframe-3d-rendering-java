@@ -23,7 +23,7 @@ public class LineRasterizerXiaolinWu extends LineRasterizer {
             p2.swapAxes();
         }
 
-        //if p1 is farther from x = 0 than swap points so p1 is always closer to x=0
+        //draw always from left to right, so p1 must have the smaller x
         if (p1.x > p2.x) {
             Point2i.swap(p1, p2);
         }
@@ -38,7 +38,7 @@ public class LineRasterizerXiaolinWu extends LineRasterizer {
         //set y beginning
         float y = p1.y;
 
-        //if the line is too steep, than we will setting the pixels with swapped coords
+        //steep line was drawn with swapped axes, so the pixels are set with swapped coordinates
         if (steep) {
             //stepping over every x from P1 to P2
             for (int x = p1.x; x <= p2.x; x++) {

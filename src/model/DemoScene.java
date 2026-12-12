@@ -1,23 +1,6 @@
 package model;
 
-import solid.BezierCurve;
-import solid.BezierSurface;
-import solid.BicubicSurface;
-import solid.CoonsCurve;
-import solid.CoonsSurface;
-import solid.Cone;
-import solid.Cube;
-import solid.Curve;
-import solid.Cylinder;
-import solid.FergusonCurve;
-import solid.Icosahedron;
-import solid.Pyramid;
-import solid.Sphere;
-import solid.StarPrism;
-import solid.Tetrahedron;
-import solid.Torus;
-import solid.TorusKnot;
-import solid.TransformableSolid;
+import solid.*;
 import transforms.Mat4;
 import transforms.Mat4Transl;
 import transforms.Point3D;
@@ -27,6 +10,13 @@ import utils.ColorUtil;
 //only builds the solids and places them, keeping them (and the camera, axes, selection) is the job of SceneModel
 public final class DemoScene {
     private static final int BOUNDING_CUBE_COLOR = ColorUtil.hexToInteger("#606060");  //cubes around the curves and surfaces
+
+    //all the demo is one wall behind the world center, three rows above each other
+    //the heights are chosen so the whole wall fits into the view from the start position of the camera
+    private static final double WALL_Y = 2;
+    private static final double TOP_ROW_Z = 1.5;       //solids of the 2nd and 3rd group
+    private static final double MIDDLE_ROW_Z = 0;      //solids of the 1st and 2nd group
+    private static final double BOTTOM_ROW_Z = -1.5;   //curves and surfaces
 
     private DemoScene() {
     }
@@ -39,23 +29,22 @@ public final class DemoScene {
         addCurvesAndSurfaces(scene);
     }
 
-    //two rows behind the world center, every solid is about 1 unit big, so they have 1.2 unit of space between them
-    //the back row is a bit higher, otherwise the front row would cover it
+    //two upper rows of the wall, every solid is about 1 unit big, so they have 1.2 unit of space between them
     private static void addSolids(SceneModel scene) {
-        scene.addSolid(new Tetrahedron(), new Mat4Transl(-2.4, 2, 0.5));
-        scene.addSolid(new Cube(), new Mat4Transl(-1.2, 2, 0.5));
-        scene.addSolid(new Pyramid(), new Mat4Transl(0, 2, 0.5));
-        scene.addSolid(new Cone(), new Mat4Transl(1.2, 2, 0.5));
-        scene.addSolid(new Cylinder(), new Mat4Transl(2.4, 2, 0.5));
-        scene.addSolid(new Icosahedron(), new Mat4Transl(-2.4, 3.5, 2));
-        scene.addSolid(new StarPrism(), new Mat4Transl(-1.2, 3.5, 2));
-        scene.addSolid(new Torus(), new Mat4Transl(0, 3.5, 2));
-        scene.addSolid(new Sphere(), new Mat4Transl(1.2, 3.5, 2));
-        scene.addSolid(new TorusKnot(), new Mat4Transl(2.4, 3.5, 2));
+        scene.addSolid(new Icosahedron(), new Mat4Transl(-2.4, WALL_Y, TOP_ROW_Z));
+        scene.addSolid(new StarPrism(), new Mat4Transl(-1.2, WALL_Y, TOP_ROW_Z));
+        scene.addSolid(new Torus(), new Mat4Transl(0, WALL_Y, TOP_ROW_Z));
+        scene.addSolid(new Sphere(), new Mat4Transl(1.2, WALL_Y, TOP_ROW_Z));
+        scene.addSolid(new TorusKnot(), new Mat4Transl(2.4, WALL_Y, TOP_ROW_Z));
+        scene.addSolid(new Tetrahedron(), new Mat4Transl(-2.4, WALL_Y, MIDDLE_ROW_Z));
+        scene.addSolid(new Cube(), new Mat4Transl(-1.2, WALL_Y, MIDDLE_ROW_Z));
+        scene.addSolid(new Pyramid(), new Mat4Transl(0, WALL_Y, MIDDLE_ROW_Z));
+        scene.addSolid(new Cone(), new Mat4Transl(1.2, WALL_Y, MIDDLE_ROW_Z));
+        scene.addSolid(new Cylinder(), new Mat4Transl(2.4, WALL_Y, MIDDLE_ROW_Z));
+        scene.addSolid(new Arrow());
     }
 
-    //third row in front of the solids: every curve and surface inside its own cube
-    //the row is lifted a bit (y, z = 0.7), so the cubes next to the world center don't cross the axes
+    //bottom row of the wall: every curve and surface inside its own cube
     //all of them are defined in the cube's coordinates [-0.5, 0.5]^3, the cube and its content get the same model matrix
     private static void addCurvesAndSurfaces(SceneModel scene) {
         //corners of the cube: start and end on the opposite corners (space diagonal), the inner points on other corners,
@@ -76,13 +65,13 @@ public final class DemoScene {
         Point3D[] surfacePoints = createSurfaceControlPoints();
 
         //Bezier and Coons from the same points next to each other: Bezier goes through the corners, Coons doesn't
-        addInCube(scene, new BezierCurve(cornerPoints), new Mat4Transl(-3.0, 0.7, 0.7));
-        addInCube(scene, new CoonsCurve(cornerPoints), new Mat4Transl(-1.8, 0.7, 0.7));
-        addInCube(scene, new FergusonCurve(fergusonPoints), new Mat4Transl(-0.6, 0.7, 0.7));
-        addInCube(scene, new Curve(), new Mat4Transl(0.6, 0.7, 0.7));
+        addInCube(scene, new BezierCurve(cornerPoints), new Mat4Transl(-3.0, WALL_Y, BOTTOM_ROW_Z));
+        addInCube(scene, new CoonsCurve(cornerPoints), new Mat4Transl(-1.8, WALL_Y, BOTTOM_ROW_Z));
+        addInCube(scene, new FergusonCurve(fergusonPoints), new Mat4Transl(-0.6, WALL_Y, BOTTOM_ROW_Z));
+        addInCube(scene, new Curve(), new Mat4Transl(0.6, WALL_Y, BOTTOM_ROW_Z));
         //the same pair for the surfaces
-        addInCube(scene, new BezierSurface(surfacePoints), new Mat4Transl(1.8, 0.7, 0.7));
-        addInCube(scene, new CoonsSurface(surfacePoints), new Mat4Transl(3.0, 0.7, 0.7));
+        addInCube(scene, new BezierSurface(surfacePoints), new Mat4Transl(1.8, WALL_Y, BOTTOM_ROW_Z));
+        addInCube(scene, new CoonsSurface(surfacePoints), new Mat4Transl(3.0, WALL_Y, BOTTOM_ROW_Z));
     }
 
     //adds a gray cube and the solid inside it, both placed by the same matrix

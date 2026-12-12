@@ -57,7 +57,7 @@ public abstract class LineRasterizer implements Rasterizer {
         return (int) Math.round(value);
     }
 
-    // Every rasterize method overload uses this method in result
+    //all the overloads above end up here
     public abstract void rasterize(int x1, int y1, int x2, int y2);
 
     public boolean isPointInRaster(int x, int y) {

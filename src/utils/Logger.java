@@ -8,7 +8,7 @@ public class Logger {
     // Time formatter (e.g. 14:25:08)
     private static final DateTimeFormatter FORMATTER = DateTimeFormatter.ofPattern("HH:mm:ss");
 
-    // Static constructor for initial logger welcome text
+    // Static block, prints the welcome banner once when the logger is used for the first time
     static {
         System.out.println("======================================================================================");
         System.out.println("__        __ _               __                                   _____  ____\n" +

@@ -26,17 +26,17 @@ public class WavefrontUtil {
             //split the line per items
             String[] split = line.trim().split("\\s+");
 
-            //v means vertex so at the line are recorded data about one vertex
+            //v = one vertex: x y z
             if (split[0].equals("v") && split.length >= 4) {
                 double x = Double.parseDouble(split[1]);
                 double y = Double.parseDouble(split[2]);
                 double z = Double.parseDouble(split[3]);
                 vertices.add(new Point3D(x, y, z, 1));
             }
-            //f means faces so at the line are recorded data about one face
+            //f = one face: indices of its vertices
             else if (split[0].equals("f") && split.length >= 4) {
 
-                //Face in Wavefront is valid even if it has more than 3 vertexes, so we need to handle that case by read all possible connections recorded in one line
+                //a face can have more than 3 vertices, so all of them are read
                 int n = split.length - 1;
                 int[] face = new int[n];
                 for (int i = 0; i < n; i++)
@@ -59,7 +59,8 @@ public class WavefrontUtil {
         return solid;
     }
 
-    //v normal index counts from 0, negative index counts back from the last vertex, index equal 0 is an error in file format
+    //OBJ counts vertices from 1, a negative index counts back from the last vertex, 0 is an error in the file
+    //from "v/vt/vn" only the vertex index is used
     private static int parseVertexIndex(String token, int vertexCount) {
         int index = Integer.parseInt(token.split("/")[0]);
         int result = index > 0 ? index - 1 : vertexCount + index;

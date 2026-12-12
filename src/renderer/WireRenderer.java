@@ -45,10 +45,10 @@ public class WireRenderer implements Renderer {
         var vertices = solid.getVb();
 
         //model space -> world space -> view camera space -> clip space
-        //do it once for all point saving lots of operations on repeating same MVP matrix calculations
+        //the MVP matrix is computed once for the whole solid, not for every point
         Mat4 mvp = solid.getModelMatrix().mul(viewMatrix).mul(projMatrix);
 
-        //Apply the MVP matrix once to every point to minimize operations over one point, because it is enough to apply the MVP matrix only once to each point
+        //every vertex is transformed only once, even if it is shared by more edges
         Point3D[] csVertices = new Point3D[vertices.size()];
         for (int i = 0; i < vertices.size(); i++) {
             csVertices[i] = vertices.get(i).mul(mvp);
@@ -63,7 +63,7 @@ public class WireRenderer implements Renderer {
             var indexA = indexes.get(i);
             var indexB = indexes.get(i + 1);
 
-            //model space, world space, view camera space, clip space
+            //points of the edge, already in clip space
             var pA = csVertices[indexA];
             var pB = csVertices[indexB];
 
