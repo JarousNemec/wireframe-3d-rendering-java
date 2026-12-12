@@ -1,6 +1,7 @@
 package view;
 
 import transforms.TransformationMode;
+import view.component.ColorIcon;
 
 import javax.swing.*;
 import javax.swing.filechooser.FileNameExtensionFilter;
@@ -19,6 +20,10 @@ public class Window extends JFrame {
     private Runnable onClear;
     //called with the mode chosen in the combobox, set by the controller
     private Consumer<TransformationMode> onTransformationModeChanged;
+    //called with the color picked in the dialog, set by the controller
+    private Consumer<Integer> onColorChanged;
+    private final ColorIcon pickColorIcon = new ColorIcon(15);
+    private final JButton pickColorButton = new JButton(" Color ", pickColorIcon);
     private static final int PANEL_WIDTH = 800;
     private static final int PANEL_HEIGHT = 600;
     private static final String TITLE = "Wireframe 3D Rendering";
@@ -87,7 +92,34 @@ public class Window extends JFrame {
         });
         toolBar.add(transformationModeBox);
 
+        toolBar.addSeparator();
+
+        initColorChooser();
+        toolBar.add(pickColorButton);
+
         return toolBar;
+    }
+
+    //open the dialog, update the icon and notify the listener
+    private void initColorChooser() {
+        pickColorButton.setFocusable(false);
+        pickColorButton.addActionListener(e -> {
+            Color color = JColorChooser.showDialog(Window.this, "Pick color", pickColorIcon.getColor(), false);
+            //give the keys back to the canvas after the dialog closes
+            canvasPanel.requestFocusInWindow();
+            if (color == null)
+                return;
+            int currentColor = color.getRGB();
+            setColor(currentColor);
+            if (onColorChanged != null)
+                onColorChanged.accept(currentColor);
+        });
+    }
+
+    //shows the color in the icon of the color button, without notifying the listener
+    public void setColor(int color) {
+        pickColorIcon.setColor(color);
+        pickColorButton.repaint();
     }
 
     private void showImportDialog() {
@@ -124,6 +156,10 @@ public class Window extends JFrame {
 
     public void setOnTransformationModeChanged(Consumer<TransformationMode> onTransformationModeChanged) {
         this.onTransformationModeChanged = onTransformationModeChanged;
+    }
+
+    public void setOnColorChanged(Consumer<Integer> onColorChanged) {
+        this.onColorChanged = onColorChanged;
     }
 
     public CanvasPanel getPanel() {

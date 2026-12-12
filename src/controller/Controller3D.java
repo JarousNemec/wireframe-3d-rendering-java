@@ -42,6 +42,7 @@ public class Controller3D {
     private static final double CAMERA_START_AZIMUTH = Math.toRadians(90);  //horizontal rotation
     private static final double CAMERA_START_ZENITH = Math.toRadians(-25);  //vertical rotation
 
+    private final Window window;
     private final CanvasPanel canvasPanel;
 
     //Keeps everything about scene like solids or camera
@@ -65,6 +66,7 @@ public class Controller3D {
     private int lastMouseX, lastMouseY;
 
     public Controller3D(Window window) {
+        this.window = window;
         this.canvasPanel = window.getPanel();
         this.sceneModel = new SceneModel();
 
@@ -73,6 +75,7 @@ public class Controller3D {
         window.setOnLoadDemo(this::loadDemo);
         window.setOnClear(this::clearScene);
         window.setOnTransformationModeChanged(mode -> transformationMode = mode);
+        window.setOnColorChanged(this::setColorOfSelected);
 
         // Rasterizers
 //        LineRasterizer lineRasterizer = new LineRasterizerTrivial(canvasPanel.getRaster());
@@ -149,6 +152,9 @@ public class Controller3D {
                     sceneModel.clearSelection();
                 if (hit != null) {
                     hit.toggleSelected();
+                    //the color button shows the color of the solid that was just selected
+                    if (hit.isSelected())
+                        window.setColor(hit.getColor());
                 }
             }
 
@@ -255,6 +261,14 @@ public class Controller3D {
                     }
                 }
             }
+        }
+    }
+
+    //callback from the color button in the window toolbar, all selected solids get the picked color
+    private void setColorOfSelected(int color) {
+        for (TransformableSolid solid : sceneModel.getSolids()) {
+            if (solid.isSelected())
+                solid.setColor(color);
         }
     }
 
