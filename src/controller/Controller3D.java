@@ -59,6 +59,11 @@ public class Controller3D {
     //chosen in the toolbar combobox, starts with the first item of the combobox
     private TransformationMode transformationMode = TransformationMode.TRANSLATE;
 
+    //steps of the numpad transformations, set in the toolbar spinners
+    private double translateStep = TransformableSolid.DEFAULT_TRANSLATE_STEP;   //units
+    private double rotateStep = TransformableSolid.DEFAULT_ROTATE_STEP;         //radians, the spinner shows degrees
+    private double scaleStep = TransformableSolid.DEFAULT_SCALE_STEP;           //factor > 1
+
     private long lastTime;
 
     //Input
@@ -76,6 +81,10 @@ public class Controller3D {
         window.setOnClear(this::clearScene);
         window.setOnTransformationModeChanged(mode -> transformationMode = mode);
         window.setOnColorChanged(this::setColorOfSelected);
+        window.setTransformationSteps(translateStep, Math.toDegrees(rotateStep), scaleStep);
+        window.setOnTranslateStepChanged(step -> translateStep = step);
+        window.setOnRotateStepChanged(degrees -> rotateStep = Math.toRadians(degrees));
+        window.setOnScaleStepChanged(step -> scaleStep = step);
 
         // Rasterizers
 //        LineRasterizer lineRasterizer = new LineRasterizerTrivial(canvasPanel.getRaster());
@@ -92,6 +101,7 @@ public class Controller3D {
         //~60 fps
         Timer loop = new Timer(16, e -> tick());
         loop.start();
+
     }
 
     private void initCamera() {
@@ -236,28 +246,28 @@ public class Controller3D {
             switch (transformationMode) {
                 case TRANSLATE -> {
                     switch (keyCode) {
-                        case KeyEvent.VK_NUMPAD6 -> solid.translateX();
-                        case KeyEvent.VK_NUMPAD4 -> solid.translateX(-TransformableSolid.DEFAULT_TRANSLATE_STEP);
-                        case KeyEvent.VK_NUMPAD8 -> solid.translateY();
-                        case KeyEvent.VK_NUMPAD2 -> solid.translateY(-TransformableSolid.DEFAULT_TRANSLATE_STEP);
-                        case KeyEvent.VK_NUMPAD9 -> solid.translateZ();
-                        case KeyEvent.VK_NUMPAD1 -> solid.translateZ(-TransformableSolid.DEFAULT_TRANSLATE_STEP);
+                        case KeyEvent.VK_NUMPAD6 -> solid.translateX(translateStep);
+                        case KeyEvent.VK_NUMPAD4 -> solid.translateX(-translateStep);
+                        case KeyEvent.VK_NUMPAD8 -> solid.translateY(translateStep);
+                        case KeyEvent.VK_NUMPAD2 -> solid.translateY(-translateStep);
+                        case KeyEvent.VK_NUMPAD9 -> solid.translateZ(translateStep);
+                        case KeyEvent.VK_NUMPAD1 -> solid.translateZ(-translateStep);
                     }
                 }
                 case ROTATE -> {
                     switch (keyCode) {
-                        case KeyEvent.VK_NUMPAD6 -> solid.rotateX(ctrlPressed);
-                        case KeyEvent.VK_NUMPAD4 -> solid.rotateX(-TransformableSolid.DEFAULT_ROTATE_STEP, ctrlPressed);
-                        case KeyEvent.VK_NUMPAD8 -> solid.rotateY(ctrlPressed);
-                        case KeyEvent.VK_NUMPAD2 -> solid.rotateY(-TransformableSolid.DEFAULT_ROTATE_STEP, ctrlPressed);
-                        case KeyEvent.VK_NUMPAD9 -> solid.rotateZ(ctrlPressed);
-                        case KeyEvent.VK_NUMPAD1 -> solid.rotateZ(-TransformableSolid.DEFAULT_ROTATE_STEP, ctrlPressed);
+                        case KeyEvent.VK_NUMPAD6 -> solid.rotateX(rotateStep, ctrlPressed);
+                        case KeyEvent.VK_NUMPAD4 -> solid.rotateX(-rotateStep, ctrlPressed);
+                        case KeyEvent.VK_NUMPAD8 -> solid.rotateY(rotateStep, ctrlPressed);
+                        case KeyEvent.VK_NUMPAD2 -> solid.rotateY(-rotateStep, ctrlPressed);
+                        case KeyEvent.VK_NUMPAD9 -> solid.rotateZ(rotateStep, ctrlPressed);
+                        case KeyEvent.VK_NUMPAD1 -> solid.rotateZ(-rotateStep, ctrlPressed);
                     }
                 }
                 case SCALE -> {
                     switch (keyCode) {
-                        case KeyEvent.VK_NUMPAD8, KeyEvent.VK_NUMPAD9, KeyEvent.VK_NUMPAD6 -> solid.scale();
-                        case KeyEvent.VK_NUMPAD2, KeyEvent.VK_NUMPAD4, KeyEvent.VK_NUMPAD1 -> solid.scale(1 / TransformableSolid.DEFAULT_SCALE_STEP);
+                        case KeyEvent.VK_NUMPAD8, KeyEvent.VK_NUMPAD9, KeyEvent.VK_NUMPAD6 -> solid.scale(scaleStep);
+                        case KeyEvent.VK_NUMPAD2, KeyEvent.VK_NUMPAD4, KeyEvent.VK_NUMPAD1 -> solid.scale(1 / scaleStep);
                     }
                 }
             }

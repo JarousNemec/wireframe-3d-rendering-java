@@ -24,6 +24,14 @@ public class Window extends JFrame {
     private Consumer<Integer> onColorChanged;
     private final ColorIcon pickColorIcon = new ColorIcon(15);
     private final JButton pickColorButton = new JButton(" Color ", pickColorIcon);
+    //steps of the transformations done by the numpad, called with the new value, set by the controller
+    private Consumer<Double> onTranslateStepChanged;
+    private Consumer<Double> onRotateStepChanged;      //degrees
+    private Consumer<Double> onScaleStepChanged;       //factor > 1
+    private final JSpinner translateStepSpinner = new JSpinner(new SpinnerNumberModel(0.1, 0.01, 100.0, 0.05));
+    private final JSpinner rotateStepSpinner = new JSpinner(new SpinnerNumberModel(5.0, 0.1, 180.0, 0.5));
+    //min must be greater than 1, at 1 nothing happens and under 1 the scaling direction would reverse
+    private final JSpinner scaleStepSpinner = new JSpinner(new SpinnerNumberModel(1.1, 1.01, 5.0, 0.05));
     private static final int PANEL_WIDTH = 800;
     private static final int PANEL_HEIGHT = 600;
     private static final String TITLE = "Wireframe 3D Rendering";
@@ -94,10 +102,47 @@ public class Window extends JFrame {
 
         toolBar.addSeparator();
 
+        initStepSpinner(translateStepSpinner, "0.00", value -> {
+            if (onTranslateStepChanged != null)
+                onTranslateStepChanged.accept(value);
+        });
+        initStepSpinner(rotateStepSpinner, "0.00", value -> {
+            if (onRotateStepChanged != null)
+                onRotateStepChanged.accept(value);
+        });
+        initStepSpinner(scaleStepSpinner, "0.00", value -> {
+            if (onScaleStepChanged != null)
+                onScaleStepChanged.accept(value);
+        });
+        toolBar.add(new JLabel(" Move"));
+        toolBar.add(translateStepSpinner);
+        toolBar.add(new JLabel(" Rotate (°)"));
+        toolBar.add(rotateStepSpinner);
+        toolBar.add(new JLabel(" Scale"));
+        toolBar.add(scaleStepSpinner);
+
+        toolBar.addSeparator();
+
         initColorChooser();
         toolBar.add(pickColorButton);
 
         return toolBar;
+    }
+
+    //same behavior for all step spinners - format, size and notifying the listener
+    private void initStepSpinner(JSpinner spinner, String format, Consumer<Double> onStepChanged) {
+        spinner.setEditor(new JSpinner.NumberEditor(spinner, format));
+        //toolbar would stretch the spinner over the whole remaining width
+        spinner.setMaximumSize(spinner.getPreferredSize());
+        spinner.addChangeListener(e -> {
+            onStepChanged.accept(((Number) spinner.getValue()).doubleValue());
+            //clicking the arrows moves the focus into the spinner, give the keys back to the canvas right away
+            canvasPanel.requestFocusInWindow();
+        });
+
+        //the value can be typed in, Enter confirms it and gives the keys back to the canvas
+        JFormattedTextField textField = ((JSpinner.DefaultEditor) spinner.getEditor()).getTextField();
+        textField.addActionListener(e -> canvasPanel.requestFocusInWindow());
     }
 
     //open the dialog, update the icon and notify the listener
@@ -160,6 +205,25 @@ public class Window extends JFrame {
 
     public void setOnColorChanged(Consumer<Integer> onColorChanged) {
         this.onColorChanged = onColorChanged;
+    }
+
+    public void setOnTranslateStepChanged(Consumer<Double> onTranslateStepChanged) {
+        this.onTranslateStepChanged = onTranslateStepChanged;
+    }
+
+    public void setOnRotateStepChanged(Consumer<Double> onRotateStepChanged) {
+        this.onRotateStepChanged = onRotateStepChanged;
+    }
+
+    public void setOnScaleStepChanged(Consumer<Double> onScaleStepChanged) {
+        this.onScaleStepChanged = onScaleStepChanged;
+    }
+
+    //initial values shown in the spinners, set by the controller
+    public void setTransformationSteps(double translateStep, double rotateStepDegrees, double scaleStep) {
+        translateStepSpinner.setValue(translateStep);
+        rotateStepSpinner.setValue(rotateStepDegrees);
+        scaleStepSpinner.setValue(scaleStep);
     }
 
     public CanvasPanel getPanel() {
