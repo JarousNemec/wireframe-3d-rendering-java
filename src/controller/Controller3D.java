@@ -307,6 +307,13 @@ public class Controller3D {
 
     //everything that changes in time: speed * dt, so the movement is the same on a slow and a fast computer
     private void update(double dt) {
+        //CTRL is a modifier for shortcuts (CTRL + A, CTRL + click, CTRL + numpad), so the camera keys are ignored while it is held
+        if (!pressedKeys.contains(KeyEvent.VK_CONTROL))
+            updateCamera(dt);
+    }
+
+    //camera movement by the held keys
+    private void updateCamera(double dt) {
         Camera camera = sceneModel.getCamera();
         double move = MOVE_SPEED * dt;
         double turn = TURN_SPEED * dt;
