@@ -65,13 +65,15 @@ public final class DemoScene {
         Point3D[] surfacePoints = createSurfaceControlPoints();
 
         //Bezier and Coons from the same points next to each other: Bezier goes through the corners, Coons doesn't
-        addInCube(scene, new BezierCurve(cornerPoints), new Mat4Transl(-3.0, WALL_Y, BOTTOM_ROW_Z));
-        addInCube(scene, new CoonsCurve(cornerPoints), new Mat4Transl(-1.8, WALL_Y, BOTTOM_ROW_Z));
-        addInCube(scene, new FergusonCurve(fergusonPoints), new Mat4Transl(-0.6, WALL_Y, BOTTOM_ROW_Z));
-        addInCube(scene, new Curve(), new Mat4Transl(0.6, WALL_Y, BOTTOM_ROW_Z));
+        addInCube(scene, new BezierCurve(cornerPoints), new Mat4Transl(-3.6, WALL_Y, BOTTOM_ROW_Z));
+        addInCube(scene, new CoonsCurve(cornerPoints), new Mat4Transl(-2.4, WALL_Y, BOTTOM_ROW_Z));
+        addInCube(scene, new FergusonCurve(fergusonPoints), new Mat4Transl(-1.2, WALL_Y, BOTTOM_ROW_Z));
+        //parametric curves: conical spiral and the sine wave
+        addInCube(scene, new ConicalSpiral(), new Mat4Transl(0, WALL_Y, BOTTOM_ROW_Z));
+        addInCube(scene, new Curve(), new Mat4Transl(1.2, WALL_Y, BOTTOM_ROW_Z));
         //the same pair for the surfaces
-        addInCube(scene, new BezierSurface(surfacePoints), new Mat4Transl(1.8, WALL_Y, BOTTOM_ROW_Z));
-        addInCube(scene, new CoonsSurface(surfacePoints), new Mat4Transl(3.0, WALL_Y, BOTTOM_ROW_Z));
+        addInCube(scene, new BezierSurface(surfacePoints), new Mat4Transl(2.4, WALL_Y, BOTTOM_ROW_Z));
+        addInCube(scene, new CoonsSurface(surfacePoints), new Mat4Transl(3.6, WALL_Y, BOTTOM_ROW_Z));
     }
 
     //adds a gray cube and the solid inside it, both placed by the same matrix

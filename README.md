@@ -59,7 +59,7 @@ Všechno stojí v jedné stěně za počátkem:
 
 - nahoře dvacetistěn, hvězdicový hranol, torus, koule a torus knot
 - uprostřed čtyřstěn, krychle, pyramida, kužel a válec
-- dole kubiky a plochy, každá v šedé krychli: Bézierova, Coonsova a Fergusonova kubika, sinusovka, Bézierova a Coonsova plocha
+- dole kubiky a plochy, každá v šedé krychli: Bézierova, Coonsova a Fergusonova kubika, kuželová spirála, sinusovka, Bézierova a Coonsova plocha
 
 Šipka leží v počátku podél osy X. Osy: X červená, Y zelená, Z modrá.
 

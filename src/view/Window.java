@@ -39,8 +39,8 @@ public class Window extends JFrame {
     public Window() {
         setDefaultCloseOperation(EXIT_ON_CLOSE);
         setTitle(TITLE);
-        setVisible(true);
         initializeComponents();
+        setVisible(true);
     }
 
     private void initializeComponents() {
