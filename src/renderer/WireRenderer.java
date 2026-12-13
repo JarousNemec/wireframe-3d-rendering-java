@@ -80,7 +80,8 @@ public class WireRenderer implements Renderer {
             vA = transformToWindow(vA);
             vB = transformToWindow(vB);
 
-            edges.add(new ScreenEdge((int) vA.getX(), (int) vA.getY(), (int) vB.getX(), (int) vB.getY()));
+            //rounded to the nearest pixel, (int) would cut the decimal part off
+            edges.add(new ScreenEdge((int) Math.round(vA.getX()), (int) Math.round(vA.getY()), (int) Math.round(vB.getX()), (int) Math.round(vB.getY())));
         }
         return edges;
     }
